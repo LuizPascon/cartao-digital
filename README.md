@@ -6,7 +6,7 @@ Cartão de visitas digital de **Luiz Paulo Pascon**, Engenheiro Mecânico | Espe
 
 ## Recursos
 
-- Salvar contato direto na agenda (`luiz-pascon.vcf`, com foto)
+- Salvar contato direto na agenda (`luiz-pascon.vcf`: nome, telefone, e-mail e endereço)
 - WhatsApp, ligação, e-mail (com botão de copiar) e LinkedIn
 - Endereço com link para o Google Maps
 - Portfólio em acordeão
