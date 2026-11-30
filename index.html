@@ -1,70 +1,174 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Luiz Paulo Pascon | Pro Ar Engenharia Térmica</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    
+    <meta name="description" content="Cartão digital de Luiz Paulo Pascon, Engenheiro Mecânico especialista em HVAC na Pro Ar Engenharia Térmica (Bauru, SP). Projetos, climatização hospitalar, PMOC, laudos e manutenção.">
+    <link rel="canonical" href="https://luizpascon.github.io/cartao-digital/">
+
+    <!-- Prévia ao compartilhar (WhatsApp, LinkedIn, Telegram etc.) -->
+    <meta property="og:type" content="profile">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Pro Ar Engenharia Térmica">
+    <meta property="og:title" content="Luiz Paulo Pascon | Engenheiro Mecânico – Especialista HVAC">
+    <meta property="og:description" content="Projetos HVAC, climatização hospitalar, PMOC, laudos e manutenção. Salve meu contato ou fale comigo pelo WhatsApp.">
+    <meta property="og:url" content="https://luizpascon.github.io/cartao-digital/">
+    <meta property="og:image" content="https://luizpascon.github.io/cartao-digital/perfil.jpg">
+    <meta property="og:image:width" content="400">
+    <meta property="og:image:height" content="400">
+    <meta property="og:image:alt" content="Foto de Luiz Paulo Pascon">
+    <meta name="twitter:card" content="summary">
+
+    <!-- Ícones, cores e app -->
+    <link rel="icon" href="icon-192.jpg" type="image/jpeg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+    <meta name="color-scheme" content="dark light">
+
+    <!-- Fonte (não bloqueia a renderização; usa a fonte do sistema até carregar) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+
+    <!-- Dados estruturados para o Google -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Luiz Paulo Pascon",
+        "jobTitle": "Engenheiro Mecânico – Especialista HVAC",
+        "image": "https://luizpascon.github.io/cartao-digital/perfil.jpg",
+        "url": "https://luizpascon.github.io/cartao-digital/",
+        "email": "mailto:luiz.pascon@proar.com.br",
+        "telephone": "+55-14-98145-2411",
+        "worksFor": { "@type": "Organization", "name": "Pro Ar Engenharia Térmica" },
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Rua Aparecida, 2-25 – Centro",
+            "addressLocality": "Bauru",
+            "addressRegion": "SP",
+            "postalCode": "17010-080",
+            "addressCountry": "BR"
+        },
+        "sameAs": ["https://www.linkedin.com/in/luiz-paulo-pascon-b441a516b/"]
+    }
+    </script>
+
     <style>
         :root {
-            --proar-blue: #3B82F6;
-            --proar-blue-hover: #2563EB;
-            --proar-red: #EF4444;
-            --whatsapp-green: #22C55E;
-            --linkedin-blue: #0A66C2;
-            
+            --brand-blue: #3B82F6;
+            --brand-blue-strong: #2563EB;
+            --brand-red: #F05252;
+
+            --whatsapp-fg: #4ADE80;
+            --whatsapp-bg: rgba(34, 197, 94, 0.10);
+            --whatsapp-border: rgba(34, 197, 94, 0.28);
+            --linkedin-fg: #60A5FA;
+            --linkedin-bg: rgba(10, 102, 194, 0.12);
+            --linkedin-border: rgba(10, 102, 194, 0.35);
+            --success: #22C55E;
+
             --bg-body: #090D16;
             --bg-card: #111827;
             --bg-element: #1F2937;
-            --bg-element-hover: #374151;
-            
-            --border-color: rgba(255, 255, 255, 0.08);
+            --bg-element-hover: #2B3646;
+            --bg-subtle: rgba(255, 255, 255, 0.025);
+            --bg-inset: rgba(0, 0, 0, 0.2);
+
+            --border-color: rgba(255, 255, 255, 0.09);
             --text-main: #F9FAFB;
-            --text-muted: #9CA3AF;
-            --text-subtle: #6B7280;
+            --text-muted: #B4BCC8;   /* contraste ~9:1 sobre o cartão */
+            --text-subtle: #8D97A7;  /* contraste ~5,8:1 (antes 3,5:1) */
+
+            --shadow-card: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.6);
+            --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.55);
+
+            --radius: 12px;
+            --card-width: 420px;
+            --cta-height: 76px;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --brand-blue: #2563EB;
+                --brand-blue-strong: #1D4ED8;
+                --brand-red: #C81E1E;
+
+                --whatsapp-fg: #15803D;
+                --whatsapp-bg: rgba(34, 197, 94, 0.10);
+                --whatsapp-border: rgba(22, 163, 74, 0.35);
+                --linkedin-fg: #0A66C2;
+                --linkedin-bg: rgba(10, 102, 194, 0.08);
+                --linkedin-border: rgba(10, 102, 194, 0.30);
+                --success: #16A34A;
+
+                --bg-body: #E9EDF3;
+                --bg-card: #FFFFFF;
+                --bg-element: #F3F5F8;
+                --bg-element-hover: #E7EBF0;
+                --bg-subtle: #FAFBFC;
+                --bg-inset: #F5F7FA;
+
+                --border-color: rgba(15, 23, 42, 0.11);
+                --text-main: #0F172A;
+                --text-muted: #475569;
+                --text-subtle: #5B6677;
+
+                --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.25);
+                --shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.10);
+            }
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             background-color: var(--bg-body);
             color: var(--text-main);
             display: flex;
             justify-content: center;
-            align-items: flex-start;
             min-height: 100vh;
             -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
         }
+
+        svg.icon {
+            width: 1.15em;
+            height: 1.15em;
+            flex-shrink: 0;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        svg.icon.brand { fill: currentColor; stroke: none; width: 1.25em; height: 1.25em; }
 
         .card {
             width: 100%;
-            max-width: 420px;
+            max-width: var(--card-width);
             background: var(--bg-card);
             min-height: 100vh;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.6);
-            position: relative;
+            box-shadow: var(--shadow-card);
             border-left: 1px solid var(--border-color);
             border-right: 1px solid var(--border-color);
+            /* espaço para a barra fixa de "Agendar Reunião" */
+            padding-bottom: calc(var(--cta-height) + env(safe-area-inset-bottom));
         }
 
-        /* Área da Logo: Cartão Flutuante Integrado */
-        .header-container {
-            padding: 24px 20px 10px;
-            text-align: center;
-        }
+        /* Logo */
+        .header-container { padding: 24px 20px 10px; text-align: center; }
 
         .logo-wrapper {
-            background: rgba(255, 255, 255, 0.95);
+            background: #FFFFFF;
             border-radius: 14px;
             padding: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            display: inline-block;
-            width: 100%;
-            max-width: 380px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-color);
         }
 
         .cover-photo {
@@ -74,13 +178,8 @@
             display: block;
         }
 
-        /* Foto de Perfil Centralizada */
-        .profile-section {
-            position: relative;
-            text-align: center;
-            margin-top: -30px;
-            z-index: 10;
-        }
+        /* Foto de perfil */
+        .profile-section { text-align: center; margin-top: -30px; position: relative; z-index: 1; }
 
         .profile-photo {
             width: 105px;
@@ -89,48 +188,43 @@
             border: 4px solid var(--bg-card);
             object-fit: cover;
             background: var(--bg-element);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-            display: inline-block;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
         }
 
-        /* Informações Principais */
-        .profile-info {
-            text-align: center;
-            padding: 10px 20px 10px;
-        }
+        /* Informações principais */
+        .profile-info { text-align: center; padding: 10px 20px; }
 
         .profile-info h1 {
             font-size: 1.45rem;
             font-weight: 700;
-            color: var(--text-main);
             margin-bottom: 4px;
             letter-spacing: -0.02em;
         }
 
-        .profile-info p {
-            font-size: 0.88rem;
-            color: var(--proar-red);
+        .role {
+            font-size: 0.9rem;
+            color: var(--brand-red);
             font-weight: 600;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .location {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: var(--text-muted);
             font-weight: 500;
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            text-decoration: none;
+            padding: 4px 10px;
+            border-radius: 999px;
+            transition: background 0.2s ease, color 0.2s ease;
         }
+        .location svg { color: var(--brand-blue); }
+        .location:hover { background: var(--bg-element); color: var(--text-main); }
 
-        .location i {
-            color: var(--proar-blue);
-        }
-
-        /* Seções e Botões */
-        .content {
-            padding: 0 22px 40px;
-        }
+        /* Seções e botões */
+        .content { padding: 0 22px 32px; }
 
         .section-label {
             font-size: 0.72rem;
@@ -143,342 +237,479 @@
             align-items: center;
             gap: 10px;
         }
+        .section-label::after { content: ""; flex: 1; height: 1px; background: var(--border-color); }
 
-        .section-label::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: var(--border-color);
-        }
-
-        .btn-list {
-            display: grid;
-            gap: 10px;
-        }
+        .btn-list { display: grid; gap: 10px; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
         .btn {
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 13px 16px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-weight: 600;
             gap: 10px;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            font-size: 0.88rem;
+            min-height: 48px;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
             background: var(--bg-element);
             color: var(--text-main);
             border: 1px solid var(--border-color);
-            user-select: none;
             cursor: pointer;
+            user-select: none;
+            transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
-
-        .btn:hover {
-            background: var(--bg-element-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        }
-
+        .btn:hover { background: var(--bg-element-hover); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
         .btn:active { transform: translateY(0); }
 
-        #btn-agenda {
+        a:focus-visible, button:focus-visible, summary:focus-visible {
+            outline: none;
+            box-shadow: var(--focus-ring);
+        }
+
+        .btn-primary {
             background: linear-gradient(135deg, #3B82F6, #2563EB);
             color: #FFFFFF;
             border: none;
         }
-        #btn-agenda:hover { box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); }
+        .btn-primary:hover { background: linear-gradient(135deg, #3B82F6, #1D4ED8); box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); }
 
-        #btn-whatsapp {
-            background: rgba(34, 197, 94, 0.08);
-            color: #4ADE80;
-            border: 1px solid rgba(34, 197, 94, 0.25);
-        }
-        #btn-whatsapp:hover { background: rgba(34, 197, 94, 0.15); }
+        .btn-whatsapp { background: var(--whatsapp-bg); color: var(--whatsapp-fg); border-color: var(--whatsapp-border); }
+        .btn-whatsapp:hover { background: rgba(34, 197, 94, 0.18); }
 
-        #btn-linkedin {
-            background: rgba(10, 102, 194, 0.08);
-            color: #60A5FA;
-            border: 1px solid rgba(10, 102, 194, 0.25);
-        }
-        #btn-linkedin:hover { background: rgba(10, 102, 194, 0.15); }
+        .btn-linkedin { background: var(--linkedin-bg); color: var(--linkedin-fg); border-color: var(--linkedin-border); }
+        .btn-linkedin:hover { background: rgba(10, 102, 194, 0.2); }
 
-        #btn-calendly {
-            background: rgba(239, 68, 68, 0.08);
-            color: #F87171;
-            border: 1px solid rgba(239, 68, 68, 0.25);
-        }
-        #btn-calendly:hover { background: rgba(239, 68, 68, 0.15); }
+        /* E-mail: link + botão de copiar separados */
+        .email-row { display: flex; gap: 10px; }
+        .email-row .btn-email { flex: 1; min-width: 0; }
+        .btn-email span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .btn-icon { width: 48px; padding: 0; flex-shrink: 0; color: var(--text-muted); }
+        .btn-icon.copied { color: var(--success); }
 
-        /* Acordeão do Portfólio (Corrigido e Otimizado) */
-        .accordion {
-            display: grid;
-            gap: 10px;
-        }
+        /* Portfólio (acordeão nativo com <details>) */
+        .accordion { display: grid; gap: 10px; }
 
-        .accordion-item {
-            background: rgba(255, 255, 255, 0.015);
+        .accordion details {
+            background: var(--bg-subtle);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: var(--radius);
             overflow: hidden;
-            transition: all 0.2s ease;
         }
 
-        .accordion-header {
-            padding: 13px 15px;
+        .accordion summary {
+            list-style: none;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            gap: 10px;
+            padding: 14px 15px;
             cursor: pointer;
-            font-size: 0.85rem;
+            font-size: 0.87rem;
             font-weight: 600;
-            color: var(--text-main);
             user-select: none;
-            background: transparent;
-            width: 100%;
-            border: none;
-            text-align: left;
+            border-radius: var(--radius);
         }
-
-        .accordion-header i.fa-chevron-down {
-            font-size: 0.75rem;
-            color: var(--text-subtle);
-            transition: transform 0.3s ease;
-        }
-
-        .accordion-item.active .accordion-header i.fa-chevron-down {
-            transform: rotate(180deg);
-            color: var(--proar-blue);
-        }
+        .accordion summary::-webkit-details-marker { display: none; }
+        .accordion summary .lead { color: var(--brand-blue); }
+        .accordion summary .title { flex: 1; }
+        .accordion summary .chevron { color: var(--text-subtle); transition: transform 0.3s ease; }
+        .accordion details[open] summary .chevron { transform: rotate(180deg); color: var(--brand-blue); }
 
         .accordion-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease-out;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 0 15px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        .accordion-item.active .accordion-content {
-            max-height: 500px;
-            transition: max-height 0.3s ease-in;
-            padding: 12px 15px 15px;
+            background: var(--bg-inset);
             border-top: 1px solid var(--border-color);
+            padding: 12px 15px 15px;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.55;
         }
-
-        .accordion-content p + p {
-            margin-top: 6px;
-        }
+        .accordion-content strong { color: var(--text-main); font-weight: 600; }
+        .accordion-content p + p { margin-top: 6px; }
+        .accordion details[open] .accordion-content { animation: reveal 0.25s ease-out; }
+        @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
         /* Rodapé */
         .footer {
             text-align: center;
-            padding: 22px 20px;
-            font-size: 0.72rem;
+            padding: 22px 20px 26px;
+            font-size: 0.75rem;
             color: var(--text-subtle);
             border-top: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
             align-items: center;
         }
+        .footer-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 
-        .footer-share-btn {
+        .pill-btn {
             background: transparent;
             border: 1px solid var(--border-color);
             color: var(--text-muted);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.75rem;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font: inherit;
+            font-size: 0.78rem;
             font-weight: 500;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: all 0.2s ease;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .pill-btn:hover { background: var(--bg-element); color: var(--text-main); }
+
+        /* Barra fixa: Agendar Reunião */
+        .cta-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: var(--card-width);
+            padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
+            background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-color);
+            z-index: 20;
+        }
+        .cta-bar .btn {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: #FFFFFF;
+            border: none;
+            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.3);
+        }
+        .cta-bar .btn:hover { background: linear-gradient(135deg, #EF4444, #B91C1C); }
+
+        /* Modal do QR Code */
+        dialog.qr-dialog {
+            margin: auto;
+            border: none;
+            border-radius: 20px;
+            padding: 24px;
+            width: min(340px, calc(100% - 32px));
+            background: var(--bg-card);
+            color: var(--text-main);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+        dialog.qr-dialog::backdrop { background: rgba(3, 7, 18, 0.7); backdrop-filter: blur(4px); }
+        .qr-dialog h2 { font-size: 1.05rem; margin-bottom: 4px; }
+        .qr-dialog p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; }
+        .qr-box { background: #FFFFFF; border-radius: 14px; padding: 10px; }
+        .qr-box svg { display: block; width: 100%; height: auto; }
+        .qr-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+        .qr-close:hover { background: var(--bg-element); color: var(--text-main); }
+
+        /* Aviso rápido (toast) */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(var(--cta-height) + 16px + env(safe-area-inset-bottom));
+            transform: translate(-50%, 12px);
+            background: var(--text-main);
+            color: var(--bg-card);
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 10px 16px;
+            border-radius: 999px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 30;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
 
-        .footer-share-btn:hover {
-            background: var(--bg-element);
-            color: var(--text-main);
-            border-color: var(--text-subtle);
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation: none !important; }
+            .btn:hover { transform: none; }
         }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <!-- Bloco da Logo Integrado e Flutuante -->
-    <div class="header-container">
-        <div class="logo-wrapper">
-            <img src="capa.jpg" alt="Pro Ar Engenharia" class="cover-photo">
+<!-- Biblioteca de ícones (SVG embutido; Lucide – ISC, Font Awesome Brands – CC BY 4.0) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-contact" viewBox="0 0 24 24"><path d="M16 2v2"/><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M8 2v2"/><circle cx="12" cy="10" r="3"/><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M12 7v4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M14 9h-4"/><path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16"/></symbol>
+    <symbol id="i-file-sign" viewBox="0 0 24 24"><path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z"/><path d="M14.487 7.858A1 1 0 0 1 14 7V2"/><path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516"/><path d="M8 18h1"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 448 512"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></symbol>
+</svg>
+
+<main class="card">
+    <header>
+        <div class="header-container">
+            <div class="logo-wrapper">
+                <img src="capa.jpg" alt="Pro Ar Engenharia Térmica" class="cover-photo" width="760" height="135">
+            </div>
         </div>
-    </div>
 
-    <!-- Foto de Perfil Centralizada -->
-    <div class="profile-section">
-        <img src="perfil.jpg" alt="Luiz Paulo Pascon" class="profile-photo">
-    </div>
+        <div class="profile-section">
+            <img src="perfil.jpg" alt="Foto de Luiz Paulo Pascon" class="profile-photo" width="105" height="105">
+        </div>
 
-    <div class="profile-info">
-        <h1>Luiz Paulo Pascon</h1>
-        <p>Engenheiro Mecânico | Especialista HVAC</p>
-        <span class="location"><i class="fas fa-map-marker-alt"></i> Rua Aparecida 2-25, Centro, Bauru, SP</span>
-    </div>
+        <div class="profile-info">
+            <h1>Luiz Paulo Pascon</h1>
+            <p class="role">Engenheiro Mecânico | Especialista HVAC</p>
+            <a class="location" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Aparecida+2-25%2C+Centro%2C+Bauru+-+SP%2C+17010-080" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+                Rua Aparecida 2-25, Centro, Bauru, SP
+                <span class="sr-only">(abre no Google Maps)</span>
+            </a>
+        </div>
+    </header>
 
     <div class="content">
-        <div class="section-label">Conexão Profissional</div>
+        <h2 class="section-label">Conexão Profissional</h2>
         <div class="btn-list">
+            <a href="luiz-pascon.vcf" class="btn btn-primary" download="Luiz Paulo Pascon.vcf">
+                <svg class="icon" aria-hidden="true"><use href="#i-contact"/></svg> Salvar Contato
+            </a>
 
-            <a href="luiz-pascon.vcf" class="btn" id="btn-agenda" download="luiz-pascon.vcf">
-                <i class="fas fa-address-book"></i> Salvar Contato
-            </a>
-            
-            <div class="btn" id="btn-email" style="text-transform: lowercase; position: relative;">
-                <a href="mailto:luiz.pascon@proar.com.br" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 10px; width: 100%; justify-content: center;">
-                    <i class="far fa-envelope"></i> luiz.pascon@proar.com.br
+            <div class="btn-row">
+                <a href="https://wa.me/5514981452411?text=Ol%C3%A1%20Luiz%2C%20acessei%20seu%20cart%C3%A3o%20digital%20e%20gostaria%20de%20falar%20sobre%20um%20projeto." class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
+                    <svg class="icon brand" aria-hidden="true"><use href="#i-whatsapp"/></svg> WhatsApp
                 </a>
-                <i class="far fa-copy" id="copy-icon" style="position: absolute; right: 15px; cursor: pointer; padding: 5px; color: var(--text-subtle);" title="Copiar e-mail"></i>
-                <span id="copy-toast" style="display: none; position: absolute; right: 45px; background: var(--proar-blue); color: white; font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; font-weight: 600;">Copiado!</span>
+                <a href="tel:+5514981452411" class="btn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Ligar
+                </a>
             </div>
-            
-            <a href="https://wa.me/5514981452411?text=Olá%20Luiz,%20acessei%20seu%20cartão%20digital%20e%20gostaria%20de%20falar%20sobre%20um%20projeto." class="btn" id="btn-whatsapp" target="_blank">
-                <i class="fab fa-whatsapp" style="font-size: 1.1rem;"></i>
-                WhatsApp
+
+            <div class="email-row">
+                <a href="mailto:luiz.pascon@proar.com.br" class="btn btn-email">
+                    <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+                    <span>luiz.pascon@proar.com.br</span>
+                </a>
+                <button type="button" class="btn btn-icon" id="btn-copy" aria-label="Copiar e-mail" title="Copiar e-mail">
+                    <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                </button>
+            </div>
+
+            <a href="https://www.linkedin.com/in/luiz-paulo-pascon-b441a516b/" class="btn btn-linkedin" target="_blank" rel="noopener noreferrer">
+                <svg class="icon brand" aria-hidden="true"><use href="#i-linkedin"/></svg> LinkedIn
             </a>
-            
-            <a href="https://www.linkedin.com/in/luiz-paulo-pascon-b441a516b/" class="btn" id="btn-linkedin" target="_blank">
-                <i class="fab fa-linkedin" style="font-size: 1.1rem;"></i> LinkedIn
-            </a>
-            
         </div>
 
-        <div class="section-label">Destaques & Portfólio</div>
+        <h2 class="section-label">Destaques &amp; Portfólio</h2>
         <div class="accordion">
-            <!-- Card 1 -->
-            <div class="accordion-item">
-                <button class="accordion-header">
-                    <span><i class="fas fa-drafting-compass" style="color: var(--proar-blue); margin-right: 8px;"></i> Projetos HVAC & Obras</span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
+            <details name="portfolio">
+                <summary>
+                    <svg class="icon lead" aria-hidden="true"><use href="#i-compass"/></svg>
+                    <span class="title">Projetos HVAC &amp; Obras</span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </summary>
                 <div class="accordion-content">
                     <p><strong>Sistemas:</strong> Projetos de VRF/VRV, ventilação/dutos e água gelada/quente (Chillers).</p>
                     <p><strong>Execução de Obras:</strong> Atuação em indústrias, hospitais, shopping centers, hotéis, supermercados e grandes empreendimentos.</p>
                 </div>
-            </div>
+            </details>
 
-            <!-- Card 2 -->
-            <div class="accordion-item">
-                <button class="accordion-header">
-                    <span><i class="fas fa-hospital" style="color: var(--proar-blue); margin-right: 8px;"></i> Climatização Hospitalar & Crítica</span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
+            <details name="portfolio">
+                <summary>
+                    <svg class="icon lead" aria-hidden="true"><use href="#i-hospital"/></svg>
+                    <span class="title">Climatização Hospitalar &amp; Crítica</span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </summary>
                 <div class="accordion-content">
                     <p><strong>Normas Técnicas:</strong> Adequação à NBR 7256 (Hospitais) e normas ABNT/ISO para laboratórios e salas limpas.</p>
                     <p><strong>Controle Ambiental:</strong> Sistemas de filtragem absoluta, controle de pressão e mitigação de contaminação cruzada.</p>
                 </div>
-            </div>
+            </details>
 
-            <!-- Card 3 -->
-            <div class="accordion-item">
-                <button class="accordion-header">
-                    <span><i class="fas fa-file-signature" style="color: var(--proar-blue); margin-right: 8px;"></i> PMOC, Laudos & Eficiência</span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
+            <details name="portfolio">
+                <summary>
+                    <svg class="icon lead" aria-hidden="true"><use href="#i-file-sign"/></svg>
+                    <span class="title">PMOC, Laudos &amp; Eficiência</span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </summary>
                 <div class="accordion-content">
                     <p><strong>Gestão Técnica:</strong> Elaboração e implantação de PMOC com responsabilidade técnica (ART).</p>
                     <p><strong>Engenharia:</strong> Estudos avançados de eficiência energética e emissão de laudos e pareceres técnicos.</p>
                 </div>
-            </div>
+            </details>
 
-            <!-- Card 4 -->
-            <div class="accordion-item">
-                <button class="accordion-header">
-                    <span><i class="fas fa-tools" style="color: var(--proar-blue); margin-right: 8px;"></i> Manutenção & Comissionamento</span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
+            <details name="portfolio">
+                <summary>
+                    <svg class="icon lead" aria-hidden="true"><use href="#i-wrench"/></svg>
+                    <span class="title">Manutenção &amp; Comissionamento</span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </summary>
                 <div class="accordion-content">
                     <p><strong>Marcas Homologadas:</strong> Carrier, Daikin, Trane, Hitachi, York e Sabroe.</p>
                     <p><strong>Linha Pesada:</strong> Chillers, VRF/VRV, Splitões, Self-Contained e Rooftops.</p>
                 </div>
-            </div>
-        </div>
-
-        <div class="section-label">Disponibilidade</div>
-        <div class="btn-list">
-            <a href="https://calendly.com/luiz-pascon-proar/reuniao" class="btn" id="btn-calendly" target="_blank">
-                <i class="far fa-calendar-check"></i> Agendar Reunião
-            </a>
+            </details>
         </div>
     </div>
 
-    <!-- Rodapé com o botão de compartilhamento integrado -->
-    <div class="footer">
-        <button class="footer-share-btn" id="btn-share">
-            <i class="fas fa-share-alt"></i> Compartilhar Cartão
-        </button>
+    <footer class="footer">
+        <div class="footer-actions">
+            <button type="button" class="pill-btn" id="btn-share">
+                <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Compartilhar
+            </button>
+            <button type="button" class="pill-btn" id="btn-qr">
+                <svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg> QR Code
+            </button>
+        </div>
         <span>© 2026 • Pro Ar Engenharia Térmica</span>
-    </div>
+    </footer>
+</main>
+
+<!-- Barra fixa com a ação principal -->
+<div class="cta-bar">
+    <a href="https://calendly.com/luiz-pascon-proar/reuniao" class="btn" target="_blank" rel="noopener noreferrer">
+        <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Agendar Reunião
+    </a>
 </div>
 
+<!-- QR Code em tela cheia -->
+<dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-title">
+    <button type="button" class="qr-close" id="qr-close" aria-label="Fechar">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+    <h2 id="qr-title">Aponte a câmera</h2>
+    <p>Escaneie para abrir este cartão no celular.</p>
+    <div class="qr-box" id="qr-box"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="qr.js" defer></script>
 <script>
-    // Copiar E-mail
-    document.getElementById('copy-icon').addEventListener('click', function(e) {
-        e.stopPropagation();
-        const email = "luiz.pascon@proar.com.br";
-        
-        navigator.clipboard.writeText(email).then(() => {
-            const icon = document.getElementById('copy-icon');
-            const toast = document.getElementById('copy-toast');
-            
-            icon.className = "fas fa-check";
-            icon.style.color = "var(--whatsapp-green)";
-            toast.style.display = "inline-block";
-            
-            setTimeout(() => {
-                icon.className = "far fa-copy";
-                icon.style.color = "var(--text-subtle)";
-                toast.style.display = "none";
-            }, 2000);
-        });
-    });
+    (function () {
+        'use strict';
 
-    // Compartilhamento Nativo (Web Share API)
-    document.getElementById('btn-share').addEventListener('click', async () => {
-        const shareData = {
-            title: 'Luiz Paulo Pascon | Pro Ar Engenharia',
-            text: 'Cartão de Visitas Digital - Luiz Paulo Pascon | Engenheiro Mecânico & Especialista HVAC',
-            url: window.location.href
-        };
+        var CARD_URL = 'https://luizpascon.github.io/cartao-digital/';
+        var EMAIL = 'luiz.pascon@proar.com.br';
 
-        if (navigator.share) {
-            try {
-                await navigator.share(shareData);
-            } catch (err) {
-                console.log('Compartilhamento cancelado.');
-            }
-        } else {
-            navigator.clipboard.writeText(window.location.href);
-            alert('Link do cartão copiado para a área de transferência!');
+        // Aviso rápido
+        var toast = document.getElementById('toast');
+        var toastTimer;
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
         }
-    });
 
-    // Acordeão do Portfólio (Corrigido para disparar corretamente o clique)
-    document.querySelectorAll('.accordion-header').forEach(header => {
-        header.addEventListener('click', () => {
-            const item = header.parentElement;
-            const isActive = item.classList.contains('active');
-            
-            document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
-            
-            if (!isActive) {
-                item.classList.add('active');
+        // Copiar texto (com alternativa para navegadores sem a API de área de transferência)
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            return new Promise(function (resolve, reject) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) { /* ignora */ }
+                document.body.removeChild(ta);
+                ok ? resolve() : reject(new Error('copy failed'));
+            });
+        }
+
+        // Copiar e-mail
+        var copyBtn = document.getElementById('btn-copy');
+        var copyIcon = copyBtn.querySelector('use');
+        copyBtn.addEventListener('click', function () {
+            copyText(EMAIL).then(function () {
+                copyBtn.classList.add('copied');
+                copyIcon.setAttribute('href', '#i-check');
+                showToast('E-mail copiado!');
+                setTimeout(function () {
+                    copyBtn.classList.remove('copied');
+                    copyIcon.setAttribute('href', '#i-copy');
+                }, 2000);
+            }).catch(function () {
+                showToast('Não foi possível copiar o e-mail');
+            });
+        });
+
+        // Compartilhar (nativo no celular; no computador, copia o link)
+        document.getElementById('btn-share').addEventListener('click', function () {
+            var data = {
+                title: 'Luiz Paulo Pascon | Pro Ar Engenharia',
+                text: 'Cartão digital – Luiz Paulo Pascon, Engenheiro Mecânico & Especialista HVAC',
+                url: CARD_URL
+            };
+            if (navigator.share) {
+                navigator.share(data).catch(function () { /* compartilhamento cancelado */ });
+            } else {
+                copyText(CARD_URL)
+                    .then(function () { showToast('Link do cartão copiado!'); })
+                    .catch(function () { showToast('Não foi possível copiar o link'); });
             }
         });
-    });
+
+        // QR Code
+        var dialog = document.getElementById('qr-dialog');
+        var qrBox = document.getElementById('qr-box');
+        document.getElementById('btn-qr').addEventListener('click', function () {
+            if (!qrBox.firstChild && window.QR) {
+                qrBox.innerHTML = window.QR.svg(CARD_URL, '#0B1F4D');
+            }
+            if (typeof dialog.showModal === 'function') dialog.showModal();
+            else dialog.setAttribute('open', '');
+        });
+        document.getElementById('qr-close').addEventListener('click', function () { dialog.close(); });
+        dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+
+        // Acordeão: mantém só um item aberto em navegadores sem suporte a <details name>
+        var items = document.querySelectorAll('.accordion details');
+        items.forEach(function (item) {
+            item.addEventListener('toggle', function () {
+                if (!item.open) return;
+                items.forEach(function (other) { if (other !== item) other.open = false; });
+            });
+        });
+
+        // Funciona offline depois da primeira visita
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('sw.js').catch(function () { /* sem suporte */ });
+            });
+        }
+    })();
 </script>
 
 </body>
