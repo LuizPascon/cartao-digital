@@ -24,7 +24,7 @@
     <link rel="icon" href="icon-192.jpg" type="image/jpeg">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#1A1A1C" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
     <meta name="color-scheme" content="dark light">
 
@@ -59,33 +59,35 @@
 
     <style>
         :root {
-            --brand-blue: #3B82F6;
-            --brand-blue-strong: #2563EB;
-            --brand-red: #F05252;
+            /* Paleta grafite: cinzas neutros, sem tom azulado */
+            --accent: #C8C8CD;            /* ícones e destaques */
+            --brand-red: #E06A66;         /* cargo (vermelho da marca, suavizado) */
 
-            --whatsapp-fg: #4ADE80;
-            --whatsapp-bg: rgba(34, 197, 94, 0.10);
-            --whatsapp-border: rgba(34, 197, 94, 0.28);
-            --linkedin-fg: #60A5FA;
-            --linkedin-bg: rgba(10, 102, 194, 0.12);
-            --linkedin-border: rgba(10, 102, 194, 0.35);
-            --success: #22C55E;
+            --primary-bg: #E7E7EA;        /* botão Salvar Contato */
+            --primary-bg-hover: #FFFFFF;
+            --primary-fg: #18181B;
+            --cta-bg: #A8322F;            /* Agendar Reunião */
+            --cta-bg-hover: #952B28;
 
-            --bg-body: #090D16;
-            --bg-card: #111827;
-            --bg-element: #1F2937;
-            --bg-element-hover: #2B3646;
-            --bg-subtle: rgba(255, 255, 255, 0.025);
-            --bg-inset: rgba(0, 0, 0, 0.2);
+            --whatsapp-icon: #4CB782;
+            --linkedin-icon: #6A9AD0;
+            --success: #4CB782;
 
-            --border-color: rgba(255, 255, 255, 0.09);
-            --text-main: #F9FAFB;
-            --text-muted: #B4BCC8;   /* contraste ~9:1 sobre o cartão */
-            --text-subtle: #8D97A7;  /* contraste ~5,8:1 (antes 3,5:1) */
+            --bg-body: #0F0F10;
+            --bg-card: #1A1A1C;
+            --bg-element: #252528;
+            --bg-element-hover: #303034;
+            --bg-subtle: rgba(255, 255, 255, 0.02);
+            --bg-inset: rgba(0, 0, 0, 0.18);
 
-            --shadow-card: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #F4F4F5;
+            --text-muted: #B8B8BE;
+            --text-subtle: #919198;
+
+            --shadow-card: 0 20px 25px -5px rgba(0, 0, 0, 0.55), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
             --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.3);
-            --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.55);
+            --focus-ring: 0 0 0 3px rgba(200, 200, 205, 0.45);
 
             --radius: 12px;
             --card-width: 420px;
@@ -94,32 +96,32 @@
 
         @media (prefers-color-scheme: light) {
             :root {
-                --brand-blue: #2563EB;
-                --brand-blue-strong: #1D4ED8;
-                --brand-red: #C81E1E;
+                --accent: #4A4A52;
+                --brand-red: #A8322F;
 
-                --whatsapp-fg: #15803D;
-                --whatsapp-bg: rgba(34, 197, 94, 0.10);
-                --whatsapp-border: rgba(22, 163, 74, 0.35);
-                --linkedin-fg: #0A66C2;
-                --linkedin-bg: rgba(10, 102, 194, 0.08);
-                --linkedin-border: rgba(10, 102, 194, 0.30);
-                --success: #16A34A;
+                --primary-bg: #2A2A2E;
+                --primary-bg-hover: #18181B;
+                --primary-fg: #FAFAFA;
 
-                --bg-body: #E9EDF3;
+                --whatsapp-icon: #1F9254;
+                --linkedin-icon: #0A66C2;
+                --success: #1F9254;
+
+                --bg-body: #ECECEE;
                 --bg-card: #FFFFFF;
-                --bg-element: #F3F5F8;
-                --bg-element-hover: #E7EBF0;
-                --bg-subtle: #FAFBFC;
-                --bg-inset: #F5F7FA;
+                --bg-element: #F4F4F5;
+                --bg-element-hover: #E9E9EC;
+                --bg-subtle: #FAFAFA;
+                --bg-inset: #F6F6F7;
 
-                --border-color: rgba(15, 23, 42, 0.11);
-                --text-main: #0F172A;
-                --text-muted: #475569;
-                --text-subtle: #5B6677;
+                --border-color: rgba(0, 0, 0, 0.10);
+                --text-main: #18181B;
+                --text-muted: #52525B;
+                --text-subtle: #5E5E66;
 
-                --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.25);
-                --shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.10);
+                --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.18);
+                --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
+                --focus-ring: 0 0 0 3px rgba(74, 74, 82, 0.35);
             }
         }
 
@@ -220,7 +222,7 @@
             border-radius: 999px;
             transition: background 0.2s ease, color 0.2s ease;
         }
-        .location svg { color: var(--brand-blue); }
+        .location svg { color: var(--accent); }
         .location:hover { background: var(--bg-element); color: var(--text-main); }
 
         /* Seções e botões */
@@ -270,17 +272,15 @@
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #3B82F6, #2563EB);
-            color: #FFFFFF;
-            border: none;
+            background: var(--primary-bg);
+            color: var(--primary-fg);
+            border-color: transparent;
         }
-        .btn-primary:hover { background: linear-gradient(135deg, #3B82F6, #1D4ED8); box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); }
+        .btn-primary:hover { background: var(--primary-bg-hover); }
 
-        .btn-whatsapp { background: var(--whatsapp-bg); color: var(--whatsapp-fg); border-color: var(--whatsapp-border); }
-        .btn-whatsapp:hover { background: rgba(34, 197, 94, 0.18); }
-
-        .btn-linkedin { background: var(--linkedin-bg); color: var(--linkedin-fg); border-color: var(--linkedin-border); }
-        .btn-linkedin:hover { background: rgba(10, 102, 194, 0.2); }
+        /* WhatsApp e LinkedIn: botão neutro, só o ícone na cor da marca */
+        .btn-whatsapp svg { color: var(--whatsapp-icon); }
+        .btn-linkedin svg { color: var(--linkedin-icon); }
 
         /* E-mail: link + botão de copiar separados */
         .email-row { display: flex; gap: 10px; }
@@ -312,10 +312,10 @@
             border-radius: var(--radius);
         }
         .accordion summary::-webkit-details-marker { display: none; }
-        .accordion summary .lead { color: var(--brand-blue); }
+        .accordion summary .lead { color: var(--accent); }
         .accordion summary .title { flex: 1; }
         .accordion summary .chevron { color: var(--text-subtle); transition: transform 0.3s ease; }
-        .accordion details[open] summary .chevron { transform: rotate(180deg); color: var(--brand-blue); }
+        .accordion details[open] summary .chevron { transform: rotate(180deg); color: var(--accent); }
 
         .accordion-content {
             background: var(--bg-inset);
@@ -377,12 +377,11 @@
             z-index: 20;
         }
         .cta-bar .btn {
-            background: linear-gradient(135deg, #EF4444, #DC2626);
+            background: var(--cta-bg);
             color: #FFFFFF;
-            border: none;
-            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.3);
+            border-color: transparent;
         }
-        .cta-bar .btn:hover { background: linear-gradient(135deg, #EF4444, #B91C1C); }
+        .cta-bar .btn:hover { background: var(--cta-bg-hover); }
 
         /* Modal do QR Code */
         dialog.qr-dialog {
@@ -396,7 +395,7 @@
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
             text-align: center;
         }
-        dialog.qr-dialog::backdrop { background: rgba(3, 7, 18, 0.7); backdrop-filter: blur(4px); }
+        dialog.qr-dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
         .qr-dialog h2 { font-size: 1.05rem; margin-bottom: 4px; }
         .qr-dialog p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; }
         .qr-box { background: #FFFFFF; border-radius: 14px; padding: 10px; }
@@ -686,7 +685,7 @@
         var qrBox = document.getElementById('qr-box');
         document.getElementById('btn-qr').addEventListener('click', function () {
             if (!qrBox.firstChild && window.QR) {
-                qrBox.innerHTML = window.QR.svg(CARD_URL, '#0B1F4D');
+                qrBox.innerHTML = window.QR.svg(CARD_URL, '#18181B');
             }
             if (typeof dialog.showModal === 'function') dialog.showModal();
             else dialog.setAttribute('open', '');
