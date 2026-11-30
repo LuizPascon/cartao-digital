@@ -75,8 +75,10 @@
 
             --bg-body: #0F0F10;
             --bg-card: #1A1A1C;
-            --bg-element: #252528;
-            --bg-element-hover: #303034;
+            --bg-element: #2E2E33;          /* botões: bem mais claros que o cartão */
+            --bg-element-hover: #3A3A40;
+            --btn-border: rgba(255, 255, 255, 0.16);
+            --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.45);
             --bg-subtle: rgba(255, 255, 255, 0.02);
             --bg-inset: rgba(0, 0, 0, 0.18);
 
@@ -86,7 +88,7 @@
             --text-subtle: #919198;
 
             --shadow-card: 0 20px 25px -5px rgba(0, 0, 0, 0.55), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
-            --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.5);
             --focus-ring: 0 0 0 3px rgba(200, 200, 205, 0.45);
 
             --radius: 12px;
@@ -109,8 +111,10 @@
 
                 --bg-body: #ECECEE;
                 --bg-card: #FFFFFF;
-                --bg-element: #F4F4F5;
-                --bg-element-hover: #E9E9EC;
+                --bg-element: #FFFFFF;
+                --bg-element-hover: #F4F4F5;
+                --btn-border: rgba(0, 0, 0, 0.16);
+                --btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.07);
                 --bg-subtle: #FAFAFA;
                 --bg-inset: #F6F6F7;
 
@@ -120,7 +124,7 @@
                 --text-subtle: #5E5E66;
 
                 --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.18);
-                --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
+                --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.12);
                 --focus-ring: 0 0 0 3px rgba(74, 74, 82, 0.35);
             }
         }
@@ -258,7 +262,8 @@
             font-size: 0.9rem;
             background: var(--bg-element);
             color: var(--text-main);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--btn-border);
+            box-shadow: var(--btn-shadow);
             cursor: pointer;
             user-select: none;
             transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
