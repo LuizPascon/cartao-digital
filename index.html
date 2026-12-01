@@ -514,7 +514,7 @@
     <div class="content">
         <h2 class="section-label">Conexão Profissional</h2>
         <div class="btn-list">
-            <a href="luiz-pascon.vcf" class="btn btn-primary" id="btn-save" download="Luiz Paulo Pascon.vcf">
+            <a href="luiz-pascon.vcf" class="btn btn-primary" download="Luiz Paulo Pascon.vcf">
                 <svg class="icon" aria-hidden="true"><use href="#i-contact"/></svg> Salvar Contato
             </a>
 
@@ -633,28 +633,6 @@
 
         var CARD_URL = 'https://luizpascon.github.io/cartao-digital/';
         var EMAIL = 'luiz.pascon@proar.com.br';
-
-        // Salvar contato no Android sem baixar arquivo:
-        // abre direto a tela "Criar contato" da agenda, já preenchida.
-        // Se não houver app de contatos que atenda, o Chrome usa o .vcf como alternativa.
-        // (No iPhone, o próprio .vcf já abre a ficha do contato, sem download.)
-        if (/Android/i.test(navigator.userAgent)) {
-            var enc = encodeURIComponent;
-            var save = document.getElementById('btn-save');
-            save.removeAttribute('download');
-            save.href = 'intent:#Intent;' +
-                'action=android.intent.action.INSERT;' +
-                'type=vnd.android.cursor.dir/raw_contact;' +
-                'S.name=' + enc('Luiz Paulo Pascon') + ';' +
-                'S.phone=' + enc('+55 14 98145-2411') + ';' +
-                'i.phone_type=2;' +                        // celular
-                'S.email=' + enc(EMAIL) + ';' +
-                'i.email_type=2;' +                        // trabalho
-                'S.postal=' + enc('Rua Aparecida 2-25, Centro, Bauru - SP, 17010-080, Brasil') + ';' +
-                'i.postal_type=2;' +                       // trabalho
-                'S.browser_fallback_url=' + enc(CARD_URL + 'luiz-pascon.vcf') + ';' +
-                'end';
-        }
 
         // Aviso rápido
         var toast = document.getElementById('toast');
