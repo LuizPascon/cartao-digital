@@ -204,6 +204,19 @@
 
         .hero-text { min-width: 0; max-width: 100%; }
 
+        /* Linha vermelha acima do nome: mesmo recuo dos dois lados */
+        .name-line {
+            height: 4px;
+            background: var(--brand-red);
+            border-radius: 2px;
+            width: calc(100vw - 44px);
+            max-width: calc(var(--card-width) - 44px);
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 12px;
+        }
+
         /* Nome e cargo sempre em uma linha no celular */
         .hero h1 {
             font-size: clamp(1.3rem, 7.4vw, 2.35rem);
@@ -449,6 +462,7 @@
                 margin: 0 auto;
             }
             .hero-photo { width: 200px; height: 224px; margin: 0; flex-shrink: 0; }
+            .name-line { width: 100%; left: auto; transform: none; }
             .hero h1 { font-size: 2.9rem; }
             .hero-role { font-size: 1.06rem; }
             .spec-grid { grid-template-columns: 1fr 1fr; }
@@ -492,6 +506,7 @@
         <div class="hero-inner">
             <img src="perfil.jpg" alt="Foto de Luiz Paulo Pascon" class="hero-photo" width="680" height="760">
             <div class="hero-text">
+                <div class="name-line" aria-hidden="true"></div>
                 <h1>Luiz Paulo Pascon</h1>
                 <p class="hero-role">Engenheiro Mecânico <span class="sep">|</span> Especialista HVAC</p>
                 <span class="hero-location">
