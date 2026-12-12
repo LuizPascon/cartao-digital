@@ -166,8 +166,25 @@
         .hero {
             background: linear-gradient(160deg, var(--navy-2), var(--navy) 65%);
             color: #FFFFFF;
-            padding: 28px 22px 26px;
+            padding: 0 22px 26px;
         }
+
+        /* Faixa da marca: logo da Pro Ar abrindo o cartão */
+        .brand-strip {
+            background: #FFFFFF;
+            border-bottom: 4px solid var(--brand-red);
+            margin: 0 -22px 24px;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand-strip img {
+            display: block;
+            width: min(300px, 78vw);
+            height: auto;
+        }
+        .brand-note { display: none; }
 
         .hero-inner {
             display: flex;
@@ -189,21 +206,6 @@
         }
 
         .hero-text { min-width: 0; max-width: 100%; }
-
-        .eyebrow {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            color: #F2A9AD;
-            margin-bottom: 10px;
-            white-space: nowrap;
-        }
-        .eyebrow::before { content: ""; width: 20px; height: 3px; background: var(--brand-red); border-radius: 2px; flex-shrink: 0; }
 
         /* Nome e cargo sempre em uma linha no celular */
         .hero h1 {
@@ -370,14 +372,6 @@
             gap: 14px;
             align-items: center;
         }
-        .footer-logo {
-            background: #FFFFFF;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 10px 16px;
-        }
-        .footer-logo img { display: block; width: 220px; max-width: 70vw; height: auto; object-fit: contain; }
-
         /* Barra fixa: WhatsApp + Agendar Reunião */
         .cta-bar {
             position: fixed;
@@ -459,7 +453,22 @@
 
         /* ===== Computador: foto compacta ao lado do nome ===== */
         @media (min-width: 820px) {
-            .hero { padding: 40px 44px 34px; }
+            .hero { padding: 0 44px 34px; }
+            .brand-strip {
+                margin: 0 -44px 30px;
+                padding: 16px 44px;
+                justify-content: space-between;
+            }
+            .brand-strip img { width: 320px; }
+            .brand-note {
+                display: block;
+                color: var(--navy);
+                font-size: 0.85rem;
+                font-weight: 600;
+                letter-spacing: 1.6px;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
             .hero-inner {
                 flex-direction: row;
                 align-items: center;
@@ -469,7 +478,6 @@
                 margin: 0 auto;
             }
             .hero-photo { width: 200px; height: 224px; margin: 0; flex-shrink: 0; }
-            .eyebrow { justify-content: flex-start; font-size: 0.78rem; letter-spacing: 2px; }
             .hero h1 { font-size: 2.9rem; }
             .hero-role { font-size: 1.06rem; }
             .hero-desc { margin-left: 0; margin-right: 0; }
@@ -507,10 +515,13 @@
 
 <main class="card">
     <header class="hero">
+        <div class="brand-strip">
+            <img src="capa.jpg" alt="Pro Ar Engenharia Térmica" width="760" height="135">
+            <span class="brand-note">Cartão Digital · Bauru/SP</span>
+        </div>
         <div class="hero-inner">
             <img src="perfil.jpg" alt="Foto de Luiz Paulo Pascon" class="hero-photo" width="680" height="760">
             <div class="hero-text">
-                <p class="eyebrow">Pro Ar Engenharia Térmica</p>
                 <h1>Luiz Paulo Pascon</h1>
                 <p class="hero-role">Engenheiro Mecânico <span class="sep">|</span> Especialista HVAC</p>
                 <p class="hero-desc">Projetos, climatização hospitalar, PMOC, laudos e manutenção de sistemas de ar-condicionado.</p>
@@ -625,9 +636,6 @@
     </div>
 
     <footer class="footer">
-        <div class="footer-logo">
-            <img src="capa.jpg" alt="Pro Ar Engenharia Térmica" width="760" height="135">
-        </div>
         <span>© 2026 • Pro Ar Engenharia Térmica</span>
     </footer>
 </main>
