@@ -15,8 +15,8 @@
     <meta property="og:description" content="Projetos HVAC, climatização hospitalar, PMOC, laudos e manutenção. Salve meu contato ou fale comigo pelo WhatsApp.">
     <meta property="og:url" content="https://luizpascon.github.io/cartao-digital/">
     <meta property="og:image" content="https://luizpascon.github.io/cartao-digital/perfil.jpg">
-    <meta property="og:image:width" content="400">
-    <meta property="og:image:height" content="400">
+    <meta property="og:image:width" content="680">
+    <meta property="og:image:height" content="760">
     <meta property="og:image:alt" content="Foto de Luiz Paulo Pascon">
     <meta name="twitter:card" content="summary">
 
@@ -24,14 +24,13 @@
     <link rel="icon" href="icon-192.jpg" type="image/jpeg">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#1A1A1C" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0B2148">
     <meta name="color-scheme" content="dark light">
 
     <!-- Fonte (não bloqueia a renderização; usa a fonte do sistema até carregar) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 
     <!-- Dados estruturados para o Google -->
     <script type="application/ld+json">
@@ -59,21 +58,17 @@
 
     <style>
         :root {
-            /* Fundo em cinza grafite; botões e ícones nas cores da marca */
-            --accent: #3B82F6;            /* ícones e destaques */
-            --brand-red: #F05252;         /* cargo */
+            /* Marca Pro Ar: azul-marinho + vermelho, com grafite neutro */
+            --navy: #0B2148;
+            --navy-2: #10295A;
+            --brand-red: #E5484D;
+            --brand-red-dark: #C81E1E;
+            --accent: #3B82F6;
 
-            --primary-bg: linear-gradient(135deg, #3B82F6, #2563EB);       /* Salvar Contato */
-            --primary-bg-hover: linear-gradient(135deg, #3B82F6, #1D4ED8);
-            --primary-fg: #FFFFFF;
-            --primary-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
-            --cta-bg: linear-gradient(135deg, #EF4444, #DC2626);           /* Agendar Reunião */
-            --cta-bg-hover: linear-gradient(135deg, #EF4444, #B91C1C);
-
-            --whatsapp-fg: #4ADE80;
-            --whatsapp-bg: rgba(34, 197, 94, 0.10);
-            --whatsapp-bg-hover: rgba(34, 197, 94, 0.18);
-            --whatsapp-border: rgba(34, 197, 94, 0.28);
+            --whatsapp-bg: #1FA855;
+            --whatsapp-bg-hover: #178A45;
+            --cta-bg: #D92D20;
+            --cta-bg-hover: #B42318;
             --linkedin-fg: #60A5FA;
             --linkedin-bg: rgba(10, 102, 194, 0.12);
             --linkedin-bg-hover: rgba(10, 102, 194, 0.20);
@@ -82,12 +77,11 @@
 
             --bg-body: #0F0F10;
             --bg-card: #1A1A1C;
-            --bg-element: #2E2E33;          /* botões: bem mais claros que o cartão */
+            --bg-element: #2E2E33;
             --bg-element-hover: #3A3A40;
             --btn-border: rgba(255, 255, 255, 0.16);
             --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.45);
             --bg-subtle: rgba(255, 255, 255, 0.02);
-            --bg-inset: rgba(0, 0, 0, 0.18);
 
             --border-color: rgba(255, 255, 255, 0.08);
             --text-main: #F4F4F5;
@@ -99,19 +93,13 @@
             --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.55);
 
             --radius: 12px;
-            --card-width: 420px;
+            --card-width: 880px;
             --cta-height: 76px;
         }
 
         @media (prefers-color-scheme: light) {
             :root {
                 --accent: #2563EB;
-                --brand-red: #C81E1E;
-
-                --whatsapp-fg: #15803D;
-                --whatsapp-bg: rgba(34, 197, 94, 0.10);
-                --whatsapp-bg-hover: rgba(34, 197, 94, 0.18);
-                --whatsapp-border: rgba(22, 163, 74, 0.35);
                 --linkedin-fg: #0A66C2;
                 --linkedin-bg: rgba(10, 102, 194, 0.08);
                 --linkedin-bg-hover: rgba(10, 102, 194, 0.15);
@@ -125,7 +113,6 @@
                 --btn-border: rgba(0, 0, 0, 0.16);
                 --btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.07);
                 --bg-subtle: #FAFAFA;
-                --bg-inset: #F6F6F7;
 
                 --border-color: rgba(0, 0, 0, 0.10);
                 --text-main: #18181B;
@@ -171,90 +158,102 @@
             box-shadow: var(--shadow-card);
             border-left: 1px solid var(--border-color);
             border-right: 1px solid var(--border-color);
-            /* espaço para a barra fixa de "Agendar Reunião" */
+            /* espaço para a barra fixa */
             padding-bottom: calc(var(--cta-height) + env(safe-area-inset-bottom));
         }
 
-        /* Logo */
-        .header-container { padding: 24px 20px 10px; text-align: center; }
-
-        .logo-wrapper {
-            background: #FFFFFF;
-            border-radius: 14px;
-            padding: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
-            border: 1px solid var(--border-color);
+        /* ===== Cabeçalho azul-marinho ===== */
+        .hero {
+            background: linear-gradient(160deg, var(--navy-2), var(--navy) 65%);
+            color: #FFFFFF;
+            padding: 28px 22px 26px;
         }
 
-        .cover-photo {
-            width: 100%;
-            height: 90px;
-            object-fit: contain;
-            display: block;
-        }
-
-        /* Foto de perfil */
-        .profile-section { text-align: center; margin-top: -30px; position: relative; z-index: 1; }
-
-        .profile-photo {
-            width: 105px;
-            height: 105px;
-            border-radius: 50%;
-            border: 4px solid var(--bg-card);
-            object-fit: cover;
-            background: var(--bg-element);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-        }
-
-        /* Informações principais */
-        .profile-info { text-align: center; padding: 10px 20px; }
-
-        .profile-info h1 {
-            font-size: 1.45rem;
-            font-weight: 700;
-            margin-bottom: 4px;
-            letter-spacing: -0.02em;
-        }
-
-        .role {
-            font-size: 0.9rem;
-            color: var(--brand-red);
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .location {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            font-weight: 500;
-            display: inline-flex;
+        .hero-inner {
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 6px;
-            text-decoration: none;
-            padding: 4px 10px;
-            border-radius: 999px;
-            transition: background 0.2s ease, color 0.2s ease;
+            text-align: center;
+            gap: 18px;
         }
-        .location svg { color: var(--accent); }
-        .location:hover { background: var(--bg-element); color: var(--text-main); }
 
-        /* Seções e botões */
-        .content { padding: 0 22px 32px; }
+        /* Foto formal (peito pra cima), menor e centralizada no celular */
+        .hero-photo {
+            width: 154px;
+            height: 172px;
+            margin: 0 auto;
+            border-radius: 18px;
+            object-fit: cover;
+            display: block;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+        }
 
-        .section-label {
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: var(--text-subtle);
-            font-weight: 700;
-            margin: 24px 0 14px;
+        .hero-text { min-width: 0; max-width: 100%; }
+
+        .eyebrow {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #F2A9AD;
+            margin-bottom: 10px;
+            white-space: nowrap;
         }
-        .section-label::after { content: ""; flex: 1; height: 1px; background: var(--border-color); }
+        .eyebrow::before { content: ""; width: 20px; height: 3px; background: var(--brand-red); border-radius: 2px; flex-shrink: 0; }
 
-        .btn-list { display: grid; gap: 10px; }
+        /* Nome e cargo sempre em uma linha no celular */
+        .hero h1 {
+            font-size: clamp(1.3rem, 7.4vw, 2.35rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.12;
+            white-space: nowrap;
+            margin-bottom: 8px;
+        }
+
+        .hero-role {
+            font-size: clamp(.72rem, 3.4vw, 1.06rem);
+            font-weight: 600;
+            white-space: nowrap;
+            margin-bottom: 14px;
+        }
+        .hero-role .sep { color: var(--brand-red); font-weight: 800; }
+
+        .hero-desc {
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: #C7D2E8;
+            max-width: 34rem;
+            margin: 0 auto 16px;
+        }
+
+        .hero-location {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #E6ECF7;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+            padding: 7px 14px;
+        }
+        .hero-location svg { color: #F2A9AD; }
+
+        .hero-actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 22px;
+            max-width: 560px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ===== Botões ===== */
         .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
         .btn {
@@ -262,13 +261,13 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            min-height: 48px;
+            min-height: 52px;
             padding: 12px 16px;
             border-radius: var(--radius);
             text-decoration: none;
             font: inherit;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             background: var(--bg-element);
             color: var(--text-main);
             border: 1px solid var(--btn-border);
@@ -280,21 +279,17 @@
         .btn:hover { background: var(--bg-element-hover); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
         .btn:active { transform: translateY(0); }
 
-        a:focus-visible, button:focus-visible, summary:focus-visible {
+        a:focus-visible, button:focus-visible {
             outline: none;
             box-shadow: var(--focus-ring);
         }
 
-        .btn-primary {
-            background: var(--primary-bg);
-            color: var(--primary-fg);
-            border-color: transparent;
-        }
-        .btn-primary:hover { background: var(--primary-bg-hover); box-shadow: var(--primary-shadow); }
-
-        /* WhatsApp e LinkedIn nas cores da marca */
-        .btn-whatsapp { background: var(--whatsapp-bg); color: var(--whatsapp-fg); border-color: var(--whatsapp-border); }
+        .btn-save { background: #FFFFFF; color: var(--navy); border-color: transparent; font-size: 1rem; }
+        .btn-save:hover { background: #EDF1F8; }
+        .btn-whatsapp { background: var(--whatsapp-bg); color: #FFFFFF; border-color: transparent; }
         .btn-whatsapp:hover { background: var(--whatsapp-bg-hover); }
+        .btn-cta { background: var(--cta-bg); color: #FFFFFF; border-color: transparent; }
+        .btn-cta:hover { background: var(--cta-bg-hover); }
         .btn-linkedin { background: var(--linkedin-bg); color: var(--linkedin-fg); border-color: var(--linkedin-border); }
         .btn-linkedin:hover { background: var(--linkedin-bg-hover); }
 
@@ -302,49 +297,66 @@
         .email-row { display: flex; gap: 10px; }
         .email-row .btn-email { flex: 1; min-width: 0; }
         .btn-email span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .btn-icon { width: 48px; padding: 0; flex-shrink: 0; color: var(--text-muted); }
+        .btn-icon { width: 52px; padding: 0; flex-shrink: 0; color: var(--text-muted); }
         .btn-icon.copied { color: var(--success); }
+        .btn-address span { text-align: center; }
 
-        /* Portfólio (acordeão nativo com <details>) */
-        .accordion { display: grid; gap: 10px; }
+        /* ===== Seções ===== */
+        .content { padding: 6px 22px 30px; max-width: 760px; margin: 0 auto; }
 
-        .accordion details {
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            overflow: hidden;
-        }
-
-        .accordion summary {
-            list-style: none;
+        .section-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-subtle);
+            font-weight: 700;
+            margin: 26px 0 14px;
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 14px 15px;
-            cursor: pointer;
-            font-size: 0.87rem;
-            font-weight: 600;
-            user-select: none;
-            border-radius: var(--radius);
         }
-        .accordion summary::-webkit-details-marker { display: none; }
-        .accordion summary .lead { color: var(--accent); }
-        .accordion summary .title { flex: 1; }
-        .accordion summary .chevron { color: var(--text-subtle); transition: transform 0.3s ease; }
-        .accordion details[open] summary .chevron { transform: rotate(180deg); color: var(--accent); }
+        .section-label::after { content: ""; flex: 1; height: 1px; background: var(--border-color); }
 
-        .accordion-content {
-            background: var(--bg-inset);
-            border-top: 1px solid var(--border-color);
-            padding: 12px 15px 15px;
-            font-size: 0.84rem;
-            color: var(--text-muted);
-            line-height: 1.55;
+        .btn-list { display: grid; gap: 10px; }
+
+        /* Especialidades em cartões visíveis */
+        .spec-grid { display: grid; gap: 12px; }
+
+        .spec-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--navy-2);
+            border-radius: var(--radius);
+            padding: 16px;
         }
-        .accordion-content strong { color: var(--text-main); font-weight: 600; }
-        .accordion-content p + p { margin-top: 6px; }
-        .accordion details[open] .accordion-content { animation: reveal 0.25s ease-out; }
-        @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .spec-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .spec-card h3 svg { color: var(--brand-red-dark); }
+        @media (prefers-color-scheme: dark) {
+            .spec-card { border-top-color: var(--accent); }
+            .spec-card h3 svg { color: #F2A9AD; }
+        }
+        .spec-card p { font-size: 0.86rem; color: var(--text-muted); line-height: 1.55; }
+        .spec-card p + p { margin-top: 6px; }
+        .spec-card strong { color: var(--text-main); font-weight: 600; }
+
+        /* Marcas homologadas */
+        .brand-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .brand-chips span {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 7px 14px;
+            background: var(--bg-subtle);
+        }
 
         /* Rodapé */
         .footer {
@@ -355,29 +367,18 @@
             border-top: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
             align-items: center;
         }
-        .footer-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-
-        .pill-btn {
-            background: transparent;
+        .footer-logo {
+            background: #FFFFFF;
             border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 8px 14px;
-            border-radius: 999px;
-            font: inherit;
-            font-size: 0.78rem;
-            font-weight: 500;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: background 0.2s ease, color 0.2s ease;
+            border-radius: 12px;
+            padding: 10px 16px;
         }
-        .pill-btn:hover { background: var(--bg-element); color: var(--text-main); }
+        .footer-logo img { display: block; width: 220px; max-width: 70vw; height: auto; object-fit: contain; }
 
-        /* Barra fixa: Agendar Reunião */
+        /* Barra fixa: WhatsApp + Agendar Reunião */
         .cta-bar {
             position: fixed;
             bottom: 0;
@@ -385,6 +386,9 @@
             transform: translateX(-50%);
             width: 100%;
             max-width: var(--card-width);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
             padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
             background: color-mix(in srgb, var(--bg-card) 85%, transparent);
             -webkit-backdrop-filter: blur(12px);
@@ -392,13 +396,7 @@
             border-top: 1px solid var(--border-color);
             z-index: 20;
         }
-        .cta-bar .btn {
-            background: var(--cta-bg);
-            color: #FFFFFF;
-            border-color: transparent;
-            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.3);
-        }
-        .cta-bar .btn:hover { background: var(--cta-bg-hover); }
+        .cta-bar .btn { min-height: 52px; }
 
         /* Modal do QR Code */
         dialog.qr-dialog {
@@ -459,6 +457,25 @@
             overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
 
+        /* ===== Computador: foto compacta ao lado do nome ===== */
+        @media (min-width: 820px) {
+            .hero { padding: 40px 44px 34px; }
+            .hero-inner {
+                flex-direction: row;
+                align-items: center;
+                text-align: left;
+                gap: 34px;
+                max-width: 760px;
+                margin: 0 auto;
+            }
+            .hero-photo { width: 200px; height: 224px; margin: 0; flex-shrink: 0; }
+            .eyebrow { justify-content: flex-start; font-size: 0.78rem; letter-spacing: 2px; }
+            .hero h1 { font-size: 2.9rem; }
+            .hero-role { font-size: 1.06rem; }
+            .hero-desc { margin-left: 0; margin-right: 0; }
+            .spec-grid { grid-template-columns: 1fr 1fr; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition: none !important; animation: none !important; }
             .btn:hover { transform: none; }
@@ -489,43 +506,42 @@
 </svg>
 
 <main class="card">
-    <header>
-        <div class="header-container">
-            <div class="logo-wrapper">
-                <img src="capa.jpg" alt="Pro Ar Engenharia Térmica" class="cover-photo" width="760" height="135">
+    <header class="hero">
+        <div class="hero-inner">
+            <img src="perfil.jpg" alt="Foto de Luiz Paulo Pascon" class="hero-photo" width="680" height="760">
+            <div class="hero-text">
+                <p class="eyebrow">Pro Ar Engenharia Térmica</p>
+                <h1>Luiz Paulo Pascon</h1>
+                <p class="hero-role">Engenheiro Mecânico <span class="sep">|</span> Especialista HVAC</p>
+                <p class="hero-desc">Projetos, climatização hospitalar, PMOC, laudos e manutenção de sistemas de ar-condicionado.</p>
+                <span class="hero-location">
+                    <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+                    Bauru, SP
+                </span>
             </div>
         </div>
 
-        <div class="profile-section">
-            <img src="perfil.jpg" alt="Foto de Luiz Paulo Pascon" class="profile-photo" width="105" height="105">
-        </div>
-
-        <div class="profile-info">
-            <h1>Luiz Paulo Pascon</h1>
-            <p class="role">Engenheiro Mecânico | Especialista HVAC</p>
-            <a class="location" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Aparecida+2-25%2C+Centro%2C+Bauru+-+SP%2C+17010-080" target="_blank" rel="noopener noreferrer">
-                <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
-                Rua Aparecida 2-25, Centro, Bauru, SP
-                <span class="sr-only">(abre no Google Maps)</span>
+        <div class="hero-actions">
+            <a href="luiz-pascon.vcf" class="btn btn-save" download="Luiz Paulo Pascon.vcf">
+                <svg class="icon" aria-hidden="true"><use href="#i-contact"/></svg> Salvar contato na agenda
             </a>
-        </div>
-    </header>
-
-    <div class="content">
-        <h2 class="section-label">Conexão Profissional</h2>
-        <div class="btn-list">
-            <a href="luiz-pascon.vcf" class="btn btn-primary" download="Luiz Paulo Pascon.vcf">
-                <svg class="icon" aria-hidden="true"><use href="#i-contact"/></svg> Salvar Contato
-            </a>
-
             <div class="btn-row">
                 <a href="https://wa.me/5514981452411?text=Ol%C3%A1%20Luiz%2C%20acessei%20seu%20cart%C3%A3o%20digital%20e%20gostaria%20de%20falar%20sobre%20um%20projeto." class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
                     <svg class="icon brand" aria-hidden="true"><use href="#i-whatsapp"/></svg> WhatsApp
                 </a>
-                <a href="tel:+5514981452411" class="btn">
-                    <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Ligar
+                <a href="https://calendly.com/luiz-pascon-proar/reuniao" class="btn btn-cta" target="_blank" rel="noopener noreferrer">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Agendar reunião
                 </a>
             </div>
+        </div>
+    </header>
+
+    <div class="content">
+        <h2 class="section-label">Contato direto</h2>
+        <div class="btn-list">
+            <a href="tel:+5514981452411" class="btn">
+                <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Ligar · +55 14 98145-2411
+            </a>
 
             <div class="email-row">
                 <a href="mailto:luiz.pascon@proar.com.br" class="btn btn-email">
@@ -540,77 +556,89 @@
             <a href="https://www.linkedin.com/in/luiz-paulo-pascon-b441a516b/" class="btn btn-linkedin" target="_blank" rel="noopener noreferrer">
                 <svg class="icon brand" aria-hidden="true"><use href="#i-linkedin"/></svg> LinkedIn
             </a>
+
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Aparecida+2-25%2C+Centro%2C+Bauru+-+SP%2C+17010-080" class="btn btn-address" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+                <span>Rua Aparecida, 2-25 – Centro, Bauru/SP · 17010-080</span>
+                <span class="sr-only">(abre no Google Maps)</span>
+            </a>
         </div>
 
-        <h2 class="section-label">Destaques &amp; Portfólio</h2>
-        <div class="accordion">
-            <details name="portfolio">
-                <summary>
-                    <svg class="icon lead" aria-hidden="true"><use href="#i-compass"/></svg>
-                    <span class="title">Projetos HVAC &amp; Obras</span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
-                </summary>
-                <div class="accordion-content">
-                    <p><strong>Sistemas:</strong> Projetos de VRF/VRV, ventilação/dutos e água gelada/quente (Chillers).</p>
-                    <p><strong>Execução de Obras:</strong> Atuação em indústrias, hospitais, shopping centers, hotéis, supermercados e grandes empreendimentos.</p>
-                </div>
-            </details>
+        <h2 class="section-label">Especialidades</h2>
+        <div class="spec-grid">
+            <article class="spec-card">
+                <h3>
+                    <svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg>
+                    Projetos HVAC &amp; Obras
+                </h3>
+                <p><strong>Sistemas:</strong> Projetos de VRF/VRV, ventilação/dutos e água gelada/quente (Chillers).</p>
+                <p><strong>Execução de Obras:</strong> Atuação em indústrias, hospitais, shopping centers, hotéis, supermercados e grandes empreendimentos.</p>
+            </article>
 
-            <details name="portfolio">
-                <summary>
-                    <svg class="icon lead" aria-hidden="true"><use href="#i-hospital"/></svg>
-                    <span class="title">Climatização Hospitalar &amp; Crítica</span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
-                </summary>
-                <div class="accordion-content">
-                    <p><strong>Normas Técnicas:</strong> Adequação à NBR 7256 (Hospitais) e normas ABNT/ISO para laboratórios e salas limpas.</p>
-                    <p><strong>Controle Ambiental:</strong> Sistemas de filtragem absoluta, controle de pressão e mitigação de contaminação cruzada.</p>
-                </div>
-            </details>
+            <article class="spec-card">
+                <h3>
+                    <svg class="icon" aria-hidden="true"><use href="#i-hospital"/></svg>
+                    Climatização Hospitalar &amp; Crítica
+                </h3>
+                <p><strong>Normas Técnicas:</strong> Adequação à NBR 7256 (Hospitais) e normas ABNT/ISO para laboratórios e salas limpas.</p>
+                <p><strong>Controle Ambiental:</strong> Sistemas de filtragem absoluta, controle de pressão e mitigação de contaminação cruzada.</p>
+            </article>
 
-            <details name="portfolio">
-                <summary>
-                    <svg class="icon lead" aria-hidden="true"><use href="#i-file-sign"/></svg>
-                    <span class="title">PMOC, Laudos &amp; Eficiência</span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
-                </summary>
-                <div class="accordion-content">
-                    <p><strong>Gestão Técnica:</strong> Elaboração e implantação de PMOC com responsabilidade técnica (ART).</p>
-                    <p><strong>Engenharia:</strong> Estudos avançados de eficiência energética e emissão de laudos e pareceres técnicos.</p>
-                </div>
-            </details>
+            <article class="spec-card">
+                <h3>
+                    <svg class="icon" aria-hidden="true"><use href="#i-file-sign"/></svg>
+                    PMOC, Laudos &amp; Eficiência
+                </h3>
+                <p><strong>Gestão Técnica:</strong> Elaboração e implantação de PMOC com responsabilidade técnica (ART).</p>
+                <p><strong>Engenharia:</strong> Estudos avançados de eficiência energética e emissão de laudos e pareceres técnicos.</p>
+            </article>
 
-            <details name="portfolio">
-                <summary>
-                    <svg class="icon lead" aria-hidden="true"><use href="#i-wrench"/></svg>
-                    <span class="title">Manutenção &amp; Comissionamento</span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
-                </summary>
-                <div class="accordion-content">
-                    <p><strong>Marcas Homologadas:</strong> Carrier, Daikin, Trane, Hitachi, York e Sabroe.</p>
-                    <p><strong>Linha Pesada:</strong> Chillers, VRF/VRV, Splitões, Self-Contained e Rooftops.</p>
-                </div>
-            </details>
+            <article class="spec-card">
+                <h3>
+                    <svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg>
+                    Manutenção &amp; Comissionamento
+                </h3>
+                <p><strong>Marcas Homologadas:</strong> Carrier, Daikin, Trane, Hitachi, York e Sabroe.</p>
+                <p><strong>Linha Pesada:</strong> Chillers, VRF/VRV, Splitões, Self-Contained e Rooftops.</p>
+            </article>
+        </div>
+
+        <h2 class="section-label">Marcas homologadas</h2>
+        <div class="brand-chips">
+            <span>Carrier</span>
+            <span>Daikin</span>
+            <span>Trane</span>
+            <span>Hitachi</span>
+            <span>York</span>
+            <span>Sabroe</span>
+        </div>
+
+        <h2 class="section-label">Compartilhar este cartão</h2>
+        <div class="btn-row">
+            <button type="button" class="btn" id="btn-share">
+                <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Compartilhar
+            </button>
+            <button type="button" class="btn" id="btn-qr">
+                <svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg> QR Code
+            </button>
         </div>
     </div>
 
     <footer class="footer">
-        <div class="footer-actions">
-            <button type="button" class="pill-btn" id="btn-share">
-                <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Compartilhar
-            </button>
-            <button type="button" class="pill-btn" id="btn-qr">
-                <svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg> QR Code
-            </button>
+        <div class="footer-logo">
+            <img src="capa.jpg" alt="Pro Ar Engenharia Térmica" width="760" height="135">
         </div>
         <span>© 2026 • Pro Ar Engenharia Térmica</span>
     </footer>
 </main>
 
-<!-- Barra fixa com a ação principal -->
+<!-- Barra fixa com as ações principais -->
 <div class="cta-bar">
-    <a href="https://calendly.com/luiz-pascon-proar/reuniao" class="btn" target="_blank" rel="noopener noreferrer">
-        <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Agendar Reunião
+    <a href="https://wa.me/5514981452411?text=Ol%C3%A1%20Luiz%2C%20acessei%20seu%20cart%C3%A3o%20digital%20e%20gostaria%20de%20falar%20sobre%20um%20projeto." class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
+        <svg class="icon brand" aria-hidden="true"><use href="#i-whatsapp"/></svg> WhatsApp
+    </a>
+    <a href="https://calendly.com/luiz-pascon-proar/reuniao" class="btn btn-cta" target="_blank" rel="noopener noreferrer">
+        <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Agendar reunião
     </a>
 </div>
 
@@ -709,15 +737,6 @@
         });
         document.getElementById('qr-close').addEventListener('click', function () { dialog.close(); });
         dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
-
-        // Acordeão: mantém só um item aberto em navegadores sem suporte a <details name>
-        var items = document.querySelectorAll('.accordion details');
-        items.forEach(function (item) {
-            item.addEventListener('toggle', function () {
-                if (!item.open) return;
-                items.forEach(function (other) { if (other !== item) other.open = false; });
-            });
-        });
 
         // Funciona offline depois da primeira visita
         if ('serviceWorker' in navigator) {

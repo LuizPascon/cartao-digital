@@ -1,6 +1,6 @@
 // Service worker: deixa o cartão disponível offline depois da primeira visita.
 // Ao alterar arquivos do site, aumente o número da versão abaixo.
-const CACHE = 'cartao-v9';
+const CACHE = 'cartao-v10';
 const ASSETS = [
   './',
   'index.html',
@@ -9,6 +9,8 @@ const ASSETS = [
   'perfil.jpg',
   'luiz-pascon.vcf',
   'icon-192.jpg',
+  'icon-512.jpg',
+  'apple-touch-icon.png',
   'manifest.webmanifest'
 ];
 
