@@ -94,7 +94,6 @@
 
             --radius: 12px;
             --card-width: 880px;
-            --cta-height: 76px;
         }
 
         @media (prefers-color-scheme: light) {
@@ -158,8 +157,6 @@
             box-shadow: var(--shadow-card);
             border-left: 1px solid var(--border-color);
             border-right: 1px solid var(--border-color);
-            /* espaço para a barra fixa */
-            padding-bottom: calc(var(--cta-height) + env(safe-area-inset-bottom));
         }
 
         /* ===== Cabeçalho azul-marinho ===== */
@@ -221,17 +218,10 @@
             font-size: clamp(.72rem, 3.4vw, 1.06rem);
             font-weight: 600;
             white-space: nowrap;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
         .hero-role .sep { color: var(--brand-red); font-weight: 800; }
 
-        .hero-desc {
-            font-size: 0.95rem;
-            line-height: 1.55;
-            color: #C7D2E8;
-            max-width: 34rem;
-            margin: 0 auto 16px;
-        }
 
         .hero-location {
             display: inline-flex;
@@ -348,7 +338,7 @@
         .spec-card p + p { margin-top: 6px; }
         .spec-card strong { color: var(--text-main); font-weight: 600; }
 
-        /* Marcas homologadas */
+        /* Marcas credenciadas */
         .brand-chips { display: flex; flex-wrap: wrap; gap: 8px; }
         .brand-chips span {
             font-size: 0.82rem;
@@ -372,25 +362,6 @@
             gap: 14px;
             align-items: center;
         }
-        /* Barra fixa: WhatsApp + Agendar Reunião */
-        .cta-bar {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: var(--card-width);
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
-            background: color-mix(in srgb, var(--bg-card) 85%, transparent);
-            -webkit-backdrop-filter: blur(12px);
-            backdrop-filter: blur(12px);
-            border-top: 1px solid var(--border-color);
-            z-index: 20;
-        }
-        .cta-bar .btn { min-height: 52px; }
 
         /* Modal do QR Code */
         dialog.qr-dialog {
@@ -429,7 +400,7 @@
         .toast {
             position: fixed;
             left: 50%;
-            bottom: calc(var(--cta-height) + 16px + env(safe-area-inset-bottom));
+            bottom: calc(16px + env(safe-area-inset-bottom));
             transform: translate(-50%, 12px);
             background: var(--text-main);
             color: var(--bg-card);
@@ -480,7 +451,6 @@
             .hero-photo { width: 200px; height: 224px; margin: 0; flex-shrink: 0; }
             .hero h1 { font-size: 2.9rem; }
             .hero-role { font-size: 1.06rem; }
-            .hero-desc { margin-left: 0; margin-right: 0; }
             .spec-grid { grid-template-columns: 1fr 1fr; }
         }
 
@@ -524,7 +494,6 @@
             <div class="hero-text">
                 <h1>Luiz Paulo Pascon</h1>
                 <p class="hero-role">Engenheiro Mecânico <span class="sep">|</span> Especialista HVAC</p>
-                <p class="hero-desc">Projetos, climatização hospitalar, PMOC, laudos e manutenção de sistemas de ar-condicionado.</p>
                 <span class="hero-location">
                     <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
                     Bauru, SP
@@ -582,8 +551,8 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg>
                     Projetos HVAC &amp; Obras
                 </h3>
-                <p><strong>Sistemas:</strong> Projetos de VRF/VRV, ventilação/dutos e água gelada/quente (Chillers).</p>
-                <p><strong>Execução de Obras:</strong> Atuação em indústrias, hospitais, shopping centers, hotéis, supermercados e grandes empreendimentos.</p>
+                <p>Projeto e execução de sistemas de climatização para indústrias, hospitais, shopping centers, hotéis, supermercados e grandes empreendimentos, com dimensionamento conforme a ABNT NBR 16401.</p>
+                <p>Soluções em VRF/VRV, ventilação e rede de dutos e sistemas de água gelada e quente com chillers, do projeto à entrega da obra.</p>
             </article>
 
             <article class="spec-card">
@@ -591,8 +560,8 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-hospital"/></svg>
                     Climatização Hospitalar &amp; Crítica
                 </h3>
-                <p><strong>Normas Técnicas:</strong> Adequação à NBR 7256 (Hospitais) e normas ABNT/ISO para laboratórios e salas limpas.</p>
-                <p><strong>Controle Ambiental:</strong> Sistemas de filtragem absoluta, controle de pressão e mitigação de contaminação cruzada.</p>
+                <p>Climatização de estabelecimentos assistenciais de saúde conforme a ABNT NBR 7256 e a ASHRAE 170, com parâmetros definidos para cada ambiente e nível de risco, além de adequação a normas ABNT/ISO em laboratórios e salas limpas.</p>
+                <p>Controle de filtragem — inclusive absoluta, onde exigida —, pressurização, renovação de ar, temperatura e umidade, para reduzir o risco de contaminação cruzada.</p>
             </article>
 
             <article class="spec-card">
@@ -600,8 +569,8 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-file-sign"/></svg>
                     PMOC, Laudos &amp; Eficiência
                 </h3>
-                <p><strong>Gestão Técnica:</strong> Elaboração e implantação de PMOC com responsabilidade técnica (ART).</p>
-                <p><strong>Engenharia:</strong> Estudos avançados de eficiência energética e emissão de laudos e pareceres técnicos.</p>
+                <p>Elaboração e implantação do PMOC (Plano de Manutenção, Operação e Controle), exigido pela Lei nº 13.589/2018 para edificações de uso público e coletivo, com responsabilidade técnica e ART.</p>
+                <p>Laudos e pareceres técnicos e estudos de eficiência energética para reduzir o consumo e comprovar o desempenho dos sistemas de climatização.</p>
             </article>
 
             <article class="spec-card">
@@ -609,12 +578,12 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg>
                     Manutenção &amp; Comissionamento
                 </h3>
-                <p><strong>Marcas Homologadas:</strong> Carrier, Daikin, Trane, Hitachi, York e Sabroe.</p>
-                <p><strong>Linha Pesada:</strong> Chillers, VRF/VRV, Splitões, Self-Contained e Rooftops.</p>
+                <p>Manutenção preventiva e corretiva de equipamentos de linha pesada — chillers, sistemas VRF/VRV, splitões, self-contained e rooftops.</p>
+                <p>Comissionamento com verificação de desempenho dos sistemas, para garantir que a instalação entregue o que o projeto especificou.</p>
             </article>
         </div>
 
-        <h2 class="section-label">Marcas homologadas</h2>
+        <h2 class="section-label">Marcas credenciadas</h2>
         <div class="brand-chips">
             <span>Carrier</span>
             <span>Daikin</span>
@@ -627,7 +596,7 @@
         <h2 class="section-label">Compartilhar este cartão</h2>
         <div class="btn-row">
             <button type="button" class="btn" id="btn-share">
-                <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Compartilhar
+                <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Compartilhar o cartão
             </button>
             <button type="button" class="btn" id="btn-qr">
                 <svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg> QR Code
@@ -640,15 +609,6 @@
     </footer>
 </main>
 
-<!-- Barra fixa com as ações principais -->
-<div class="cta-bar">
-    <a href="https://wa.me/5514981452411?text=Ol%C3%A1%20Luiz%2C%20acessei%20seu%20cart%C3%A3o%20digital%20e%20gostaria%20de%20falar%20sobre%20um%20projeto." class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
-        <svg class="icon brand" aria-hidden="true"><use href="#i-whatsapp"/></svg> WhatsApp
-    </a>
-    <a href="https://calendly.com/luiz-pascon-proar/reuniao" class="btn btn-cta" target="_blank" rel="noopener noreferrer">
-        <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Agendar reunião
-    </a>
-</div>
 
 <!-- QR Code em tela cheia -->
 <dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-title">
