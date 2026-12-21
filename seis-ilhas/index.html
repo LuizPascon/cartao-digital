@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Seis Ilhas</title>
+<meta name="claude:search" content="Seis Ilhas é um jogo de estratégia de conquista de território para 3 a 6 jogadores, num arquipélago ilustrado com seis ilhas e trinta territórios. Cada jogador reforça, ataca com dados e move tropas para dominar o mapa. Dá para jogar num celular só, passando de mão em mão, ou cada um no seu celular numa sala com código. Parecido com jogos de tabuleiro de guerra e dominação.">
+<meta name="theme-color" content="#0a4560">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#0a4560;--sea2:#06324a;--ink:#f4f8fb;--muted:#a9c6d6;--panel:#062b40;--panel2:#0d3d58;--line:#2a6584;--accent:#ffcf3f;--danger:#ff6b5b;--ok:#4fd17a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sea2);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:14px;min-height:46px;padding:8px 16px;background:var(--panel2);font-weight:700;font-size:17px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--accent);color:#2b1d00}
+button.ghost{background:transparent;border:2px solid var(--line)}
+button.bad{background:var(--danger);color:#2b0500}
+button.sm{min-height:40px;padding:4px 12px;font-size:15px}
+input{font:inherit;font-size:17px;color:var(--ink);background:#04243a;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:46px;width:100%}
+h1,h2,h3{margin:0;line-height:1.05}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.scrollpage{overflow-y:auto;padding:20px 16px 40px;align-items:center}
+.wrap{width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{flex:1 1 auto;min-width:64px}
+.chips button.sel{background:var(--accent);color:#2b1d00}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+/* home */
+#home{background:radial-gradient(ellipse at 50% 30%,#13698f 0%,#0a4560 45%,#04233a 100%)}
+.hero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:4px}
+.hero svg{width:min(78vw,340px);height:auto}
+.hero h1{font-size:52px;font-weight:800;letter-spacing:.5px;color:#fff;text-shadow:0 3px 0 #04233a}
+.hero p{margin:0;color:var(--muted);font-size:17px}
+.big{min-height:58px;font-size:19px;width:100%}
+/* setup rows */
+.prow{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px;border-radius:14px;background:#04243a}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;border:3px solid transparent}
+.sw.sel{border-color:#fff;box-shadow:0 0 0 2px #000 inset}
+.sw.used{opacity:.25}
+/* game */
+#game{background:var(--sea2)}
+#topbar{display:flex;gap:6px;padding:6px 6px 4px;align-items:stretch;padding-top:max(6px,env(safe-area-inset-top))}
+#plist{display:flex;gap:5px;flex:1;overflow-x:auto;scrollbar-width:none}
+#plist::-webkit-scrollbar{display:none}
+.pc{flex:1 0 auto;min-width:52px;max-width:120px;border-radius:12px;padding:3px 7px;background:var(--panel);border:2px solid transparent;display:flex;flex-direction:column;line-height:1.1}
+.pc b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.pc span{font-size:12px;color:var(--muted);white-space:nowrap}
+.pc.cur{border-color:#fff;background:var(--panel2)}
+.pc.out{opacity:.35;text-decoration:line-through}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+#menuBtn{min-width:46px;padding:0;font-size:22px}
+#mapbox{flex:1;position:relative;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.node{cursor:pointer}
+.node text{pointer-events:none}
+.ring{fill:none;stroke-width:5}
+.ring.sel{stroke:#fff;stroke-width:7}
+.ring.tgt{stroke:#fff;stroke-dasharray:9 7;animation:spin 1.4s linear infinite}
+.ring.mine{stroke:#fff;stroke-opacity:.35;stroke-width:3}
+@keyframes spin{to{stroke-dashoffset:-32}}
+@media (prefers-reduced-motion:reduce){.ring.tgt{animation:none}}
+#panel{background:var(--panel);border-top:3px solid var(--pc,#fff);padding:8px 10px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+#ptitle{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;line-height:1.1}
+#ptitle .tag{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+#phint{font-size:15px;color:var(--muted);line-height:1.25;min-height:19px}
+#pbtns{display:flex;gap:8px;flex-wrap:wrap}
+#pbtns button{flex:1 1 30%}
+#ticker{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(2,18,30,.72);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:10px}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:520px;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow-y:auto}
+.sheet h2{font-size:26px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 40%}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center}
+.side{border-radius:16px;padding:8px;background:#04243a}
+.side .nm{font-weight:700;font-size:15px;line-height:1.1}
+.side .tp{font-size:34px;font-weight:800;line-height:1}
+.dice{display:flex;justify-content:center;gap:6px;min-height:46px;margin-top:6px}
+.die{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#1b1b1b;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.die.lose{opacity:.35}
+.die.def{background:#dfe7ee}
+.res{text-align:center;font-weight:700;font-size:17px;min-height:24px}
+.stepper{display:flex;align-items:center;gap:10px;justify-content:center}
+.stepper button{min-width:58px;font-size:26px}
+.stepper output{font-size:44px;font-weight:800;min-width:70px;text-align:center}
+#cover{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#cover.on{display:flex}
+#cover h2{font-size:44px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+#cover p{margin:0;font-size:18px;color:#fff}
+#cover button{background:#fff;color:#111;min-width:240px}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#fff;color:#111;font-weight:700;padding:10px 16px;border-radius:14px;z-index:40;max-width:92vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4);display:none}
+#toast.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right}
+.howto ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.howto p{margin:0}
+.code{font-size:56px;font-weight:800;letter-spacing:8px;text-align:center;color:var(--accent);line-height:1}
+.plrow{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#04243a;border-radius:12px;font-weight:700}
+.plrow small{color:var(--muted);font-weight:600}
+.plrow button{margin-left:auto}
+.status{font-size:15px;color:var(--muted);text-align:center}
+.status.bad{color:var(--danger)}
+.netdot{position:absolute;right:8px;top:6px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.4);display:none}
+.netdot.on{display:block}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen scrollpage on">
+  <div class="wrap">
+    <div class="hero">
+      <svg viewBox="0 0 340 170" aria-hidden="true">
+        <g fill="#e2c56c" stroke="#b2913c" stroke-width="6"><path d="M40 92c10-30 52-36 70-18 14 14 6 40-18 46-26 6-60-4-52-28z"/></g>
+        <g fill="#5d9a52" stroke="#3a6b33" stroke-width="6"><path d="M128 54c18-22 64-20 76 2 10 20-10 40-38 42-30 2-52-24-38-44z"/></g>
+        <g fill="#7a4b3f" stroke="#4a2b24" stroke-width="6"><path d="M236 70c14-18 56-14 66 6 8 18-12 36-34 36-26 0-44-24-32-42z"/></g>
+        <g fill="#f0d9a2" stroke="#c7a865" stroke-width="6"><path d="M150 124c16-16 56-14 66 4 8 16-12 30-36 30-26 0-42-20-30-34z"/></g>
+        <g stroke="#fff" stroke-width="3" stroke-dasharray="6 6" fill="none" opacity=".6"><path d="M104 96 L140 80"/><path d="M204 76 L240 82"/><path d="M168 98 L176 124"/></g>
+        <circle cx="76" cy="96" r="15" fill="#e5383b" stroke="#fff" stroke-width="3"/><circle cx="166" cy="72" r="15" fill="#2f6fed" stroke="#fff" stroke-width="3"/><circle cx="270" cy="88" r="15" fill="#f7c31a" stroke="#fff" stroke-width="3"/><circle cx="184" cy="138" r="15" fill="#2bb34a" stroke="#fff" stroke-width="3"/>
+      </svg>
+      <h1>Seis Ilhas</h1>
+      <p>Conquista de território para 3 a 6 jogadores</p>
+    </div>
+    <button id="hResume" class="big pri" hidden>Continuar partida</button>
+    <button id="hRejoin" class="big pri" hidden>Voltar para a sala</button>
+    <div class="card">
+      <h3>Cada um no seu celular</h3>
+      <p class="muted" style="margin:0">Um cria a sala e os outros entram com o código, todos pelo mesmo link.</p>
+      <div class="row"><button id="hHost" class="pri">Criar sala</button><button id="hJoin">Entrar numa sala</button></div>
+      <p id="hNetWarn" class="status bad" hidden></p>
+    </div>
+    <button id="hLocal" class="big">Jogar num celular só</button>
+    <button id="hHow" class="big ghost">Como jogar</button>
+    <div style="display:flex;justify-content:center"><claude-share></claude-share></div>
+  </div>
+</section>
+
+<!-- LOCAL SETUP -->
+<section id="setup" class="screen scrollpage">
+  <div class="wrap">
+    <h2>Nova partida num celular</h2>
+    <div class="card"><h3>Jogadores</h3><div id="sCount" class="chips"></div></div>
+    <div id="sRows" class="wrap" style="gap:8px"></div>
+    <div class="card"><h3>Duração</h3><div id="sDur" class="chips"></div><p id="sDurHint" class="muted" style="margin:0"></p></div>
+    <div class="row"><button id="sBack" class="ghost">Voltar</button><button id="sGo" class="pri">Começar</button></div>
+  </div>
+</section>
+
+<!-- HOST LOBBY -->
+<section id="lobby" class="screen scrollpage">
+  <div class="wrap">
+    <h2>Sua sala</h2>
+    <div class="card" style="align-items:center">
+      <p class="muted" style="margin:0">Código da sala</p>
+      <div id="lCode" class="code">····</div>
+      <p class="muted" style="margin:0;text-align:center">Os outros abrem este mesmo link, tocam em <b>Entrar numa sala</b> e digitam o código.</p>
+      <button id="lCopy" class="sm ghost">Copiar link</button>
+      <p id="lStatus" class="status">Conectando…</p>
+    </div>
+    <div class="card">
+      <h3>Você</h3>
+      <input id="lName" maxlength="14" placeholder="Seu nome" autocomplete="off">
+      <div id="lSw" class="swatches"></div>
+    </div>
+    <div class="card"><h3>Na sala (<span id="lCount">1</span>/6)</h3><div id="lPlayers" class="wrap" style="gap:6px"></div></div>
+    <div class="card"><h3>Duração</h3><div id="lDur" class="chips"></div><p id="lDurHint" class="muted" style="margin:0"></p></div>
+    <p class="status">Deixe este celular com o jogo aberto até o fim: a partida roda nele.</p>
+    <div class="row"><button id="lBack" class="ghost">Fechar sala</button><button id="lGo" class="pri" disabled>Começar (mín. 3)</button></div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section id="join" class="screen scrollpage">
+  <div class="wrap">
+    <h2>Entrar numa sala</h2>
+    <div class="card">
+      <h3>Código</h3>
+      <input id="jCode" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="font-size:30px;letter-spacing:8px;text-transform:uppercase;text-align:center">
+      <h3>Seu nome</h3>
+      <input id="jName" maxlength="14" placeholder="Seu nome" autocomplete="off">
+      <h3>Sua cor</h3>
+      <div id="jSw" class="swatches"></div>
+    </div>
+    <p id="jStatus" class="status"></p>
+    <div class="row"><button id="jBack" class="ghost">Voltar</button><button id="jGo" class="pri">Entrar</button></div>
+  </div>
+</section>
+
+<!-- WAIT (client lobby) -->
+<section id="wait" class="screen scrollpage">
+  <div class="wrap">
+    <h2>Sala <span id="wCode"></span></h2>
+    <p id="wStatus" class="status">Esperando quem criou a sala começar…</p>
+    <div class="card"><h3>Na sala</h3><div id="wPlayers" class="wrap" style="gap:6px"></div><p id="wDur" class="muted" style="margin:0"></p></div>
+    <button id="wHow" class="ghost">Como jogar</button>
+    <button id="wLeave" class="ghost">Sair da sala</button>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <div id="topbar"><div id="plist"></div><button id="menuBtn" aria-label="Menu">☰</button></div>
+  <div id="mapbox"><svg id="map" viewBox="0 0 600 826" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa das Seis Ilhas"></svg><div id="netdot" class="netdot"></div></div>
+  <div id="panel">
+    <div id="ptitle"></div>
+    <div id="phint"></div>
+    <div id="pbtns"></div>
+    <div id="ticker"></div>
+  </div>
+</section>
+
+<!-- OVERLAYS -->
+<div id="ovAtk" class="ov"><div class="sheet" id="atkBody"></div></div>
+<div id="ovOcc" class="ov"><div class="sheet" id="occBody"></div></div>
+<div id="ovMove" class="ov"><div class="sheet" id="moveBody"></div></div>
+<div id="ovMenu" class="ov"><div class="sheet" id="menuBody"></div></div>
+<div id="ovScore" class="ov"><div class="sheet" id="scoreBody"></div></div>
+<div id="ovHow" class="ov"><div class="sheet howto">
+  <h2>Como jogar</h2>
+  <p><b>Objetivo:</b> dominar a meta de territórios da partida (ou eliminar todo mundo). O placar fica no alto da tela.</p>
+  <ol>
+    <li><b>Reforço:</b> no começo da vez você ganha tropas (seus territórios ÷ 3, mínimo 3) e mais o bônus de cada ilha inteira que for sua. Toque nos seus territórios para colocar.</li>
+    <li><b>Ataque:</b> toque num território seu com 2 ou mais tropas e depois num vizinho inimigo (ligado por estrada ou rota de barco). Ataca com até 3 dados, quem defende rola até 2. Os maiores dados se comparam: o maior vence e empate é da defesa. Quem perde cada par tira 1 tropa. Zerou a defesa, o território é seu e você leva tropas para lá.</li>
+    <li><b>Mover:</b> uma vez por vez, leve tropas entre territórios seus ligados. Depois a vez passa.</li>
+  </ol>
+  <p><b>Fortes</b> (ícone de torre) dão +1 no maior dado de quem defende.</p>
+  <p><b>Estandartes:</b> conquistou pelo menos um território na vez, ganha 1. Três estandartes valem +5 tropas no reforço. Quem elimina alguém fica com os estandartes dele.</p>
+  <button class="pri" data-close>Entendi</button>
+</div></div>
+<div id="ovConfirm" class="ov"><div class="sheet" id="confBody"></div></div>
+<div id="ovWin" class="ov"><div class="sheet" id="winBody"></div></div>
+<div id="cover"><p>Passe o celular para</p><h2 id="coverName"></h2><p id="coverSub"></p><button id="coverGo">Sou eu, começar</button></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+{
+/* ================= DADOS DO MAPA ================= */
+const ISL = {
+  N:{name:'Picos Gelados',bonus:3,land:'#e8f1f5',shore:'#a9c4d3',lx:700,ly:78},
+  V:{name:'Terras de Fogo',bonus:2,land:'#8a5444',shore:'#4a2b24',lx:900,ly:650},
+  B:{name:'Mata Antiga',bonus:3,land:'#5d9a52',shore:'#346030',lx:60,ly:345},
+  C:{name:'Campos Dourados',bonus:5,land:'#e2c56c',shore:'#a98a36',lx:308,ly:858},
+  P:{name:'Brejo das Névoas',bonus:2,land:'#7f8c5a',shore:'#4d5734',lx:40,ly:1262},
+  D:{name:'Dunas de Sal',bonus:3,land:'#f0d9a2',shore:'#c2a15e',lx:983,ly:1317}
+};
+const TR = [
+ ['n1','Pico Branco','N',200,130],['n2','Fiorde Azul','N',380,90],['n3','Cume do Lobo','N',560,140,1],['n4','Vale Gelado','N',300,270],['n5','Porto Frio','N',480,290],
+ ['v1','Cratera Rubra','V',800,220],['v2','Rio de Lava','V',900,360],['v3','Forja Antiga','V',760,400,1],['v4','Cinzas','V',860,520],
+ ['b1','Carvalho Velho','B',110,430,1],['b2','Clareira','B',250,470],['b3','Toca da Raposa','B',90,590],['b4','Cachoeira','B',230,630],['b5','Trilha Verde','B',140,740],
+ ['c1','Moinho','C',430,460],['c2','Celeiro','C',580,470],['c3','Encruzilhada','C',510,590,1],['c4','Feira Grande','C',400,700],['c5','Campo de Trigo','C',610,690],['c6','Ponte de Pedra','C',520,790],
+ ['p1','Lagoa Turva','P',130,960],['p2','Raízes','P',300,975],['p3','Ilha dos Sapos','P',120,1120],['p4','Névoa Funda','P',290,1140,1],
+ ['d1','Oásis','D',540,990],['d2','Duna Alta','D',720,950],['d3','Salinas','D',890,990],['d4','Templo de Areia','D',620,1130,1],['d5','Caravana','D',820,1120],['d6','Farol do Sul','D',720,1260]
+];
+const LAND_E = 'n1-n2 n2-n3 n1-n4 n2-n4 n2-n5 n3-n5 n4-n5 v1-v2 v1-v3 v2-v3 v2-v4 v3-v4 b1-b2 b1-b3 b2-b3 b2-b4 b3-b4 b3-b5 b4-b5 c1-c2 c1-c3 c2-c3 c3-c4 c3-c5 c1-c4 c2-c5 c4-c6 c5-c6 c3-c6 p1-p2 p1-p3 p2-p4 p3-p4 p1-p4 d1-d2 d2-d3 d1-d4 d2-d4 d2-d5 d3-d5 d4-d5 d4-d6 d5-d6'.split(' ').map(s=>s.split('-'));
+const SEA_E = 'n4-b1 n5-c1 n3-v1 b2-c1 b4-c4 v3-c2 v4-c5 v4-d3 b5-p1 c4-p2 c6-d1 p4-d4'.split(' ').map(s=>s.split('-'));
+const SX = x=>x*0.6, SY = y=>y*0.6+10;
+const T = {}; TR.forEach(([id,name,isl,x,y,f])=>T[id]={id,name,isl,x:SX(x),y:SY(y),fort:!!f});
+const IDS = TR.map(r=>r[0]);
+const ADJ = {}; IDS.forEach(i=>ADJ[i]=[]);
+[...LAND_E,...SEA_E].forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)});
+const COLORS = [['Vermelho','#e5383b'],['Azul','#2f6fed'],['Amarelo','#f2bd0f'],['Verde','#2bb34a'],['Roxo','#9445d9'],['Laranja','#f77f00'],['Rosa','#ff5fa8'],['Ciano','#12b8c4']];
+const DUR = {curta:{label:'Curta',t:{3:19,4:17,5:16,6:15},min:30},media:{label:'Média',t:{3:22,4:20,5:19,6:18},min:45},longa:{label:'Longa',t:{3:30,4:30,5:30,6:30},min:70}};
+const durHint=(k,n)=>DUR[k].t[n]>=30?'Vence quem dominar o mapa todo. Uma hora ou mais.':'Vence quem dominar '+DUR[k].t[n]+' dos 30 territórios. Uns '+DUR[k].min+' minutos.';
+const START_TROOPS = {3:24,4:21,5:18,6:16};
+
+/* ================= REGRAS (puras) ================= */
+const rnd = n=>Math.floor(Math.random()*n);
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const d6 = ()=>1+rnd(6);
+function countT(s,p){let c=0;for(const i of IDS)if(s.T[i].o===p)c++;return c}
+function troopsOf(s,p){let c=0;for(const i of IDS)if(s.T[i].o===p)c+=s.T[i].t;return c}
+function islandsOf(s,p){return Object.keys(ISL).filter(k=>IDS.every(i=>T[i].isl!==k||s.T[i].o===p))}
+function reinf(s,p){return Math.max(3,Math.floor(countT(s,p)/3))+islandsOf(s,p).reduce((a,k)=>a+ISL[k].bonus,0)}
+function reach(s,from){const p=s.T[from].o,seen=new Set([from]),q=[from];while(q.length){const c=q.shift();for(const n of ADJ[c])if(!seen.has(n)&&s.T[n].o===p){seen.add(n);q.push(n)}}seen.delete(from);return seen}
+function logp(s,p,txt){s.log.push({p,txt});if(s.log.length>40)s.log.shift()}
+
+function newGame(list,dur){
+  const pl = shuffle(list).map(x=>({name:x.name,color:x.color,pid:x.pid||null,alive:true,stars:0,out:0}));
+  const n=pl.length, ids=shuffle(IDS), S={};
+  ids.forEach((id,k)=>S[id]={o:k%n,t:1});
+  const s={v:3,players:pl,T:S,cur:0,phase:'reinforce',pool:0,placed:[],conq:false,round:1,turn:1,dur,target:DUR[dur].t[n],battle:null,occupy:null,log:[],winner:null,seq:0,bid:0,outN:0,moved:null};
+  pl.forEach((p,i)=>{const mine=IDS.filter(id=>S[id].o===i);let extra=START_TROOPS[n]-mine.length;while(extra-->0)S[mine[rnd(mine.length)]].t++});
+  s.pool=reinf(s,0);
+  logp(s,-1,'Ordem sorteada: '+pl.map(p=>p.name).join(', ')+'.');
+  return s;
+}
+function nextTurn(s){
+  const me=s.players[s.cur];
+  if(s.conq){me.stars++;logp(s,s.cur,me.name+' ganhou 1 estandarte.')}
+  let n=s.cur;
+  do{n=(n+1)%s.players.length;if(n===0)s.round++}while(!s.players[n].alive);
+  s.cur=n;s.turn++;s.phase='reinforce';s.placed=[];s.conq=false;s.battle=null;s.occupy=null;s.moved=null;
+  s.pool=reinf(s,n);
+  const p=s.players[n];
+  if(p.stars>=5){p.stars-=3;s.pool+=5;logp(s,n,p.name+' trocou 3 estandartes por +5 tropas.')}
+}
+function checkWin(s){
+  const alive=s.players.filter(p=>p.alive);
+  if(alive.length===1||countT(s,s.cur)>=s.target){s.winner=s.cur;s.phase='end';logp(s,s.cur,s.players[s.cur].name+' venceu!')}
+}
+function apply(s,a,actor){
+  if(!a||typeof a!=='object')return 'Ação inválida';
+  if(s.winner!=null)return 'A partida acabou';
+  if(a.type==='skip'){ // forçar fim de vez (anfitrião)
+    const P=s.cur;
+    if(s.phase==='reinforce'&&s.pool>0){const mine=IDS.filter(i=>s.T[i].o===P);while(s.pool>0){s.T[mine[rnd(mine.length)]].t++;s.pool--}}
+    if(s.occupy){const o=s.occupy;s.T[o.from].t-=o.max;s.T[o.to].t+=o.max;s.occupy=null}
+    logp(s,P,'A vez de '+s.players[P].name+' foi pulada.');
+    nextTurn(s);s.seq++;return null;
+  }
+  if(actor!==s.cur)return 'Não é a sua vez';
+  const P=s.cur, me=s.players[P], X=id=>s.T[id];
+  const own=id=>IDS.includes(id)&&X(id).o===P;
+  switch(a.type){
+    case 'place':{
+      if(s.phase!=='reinforce')return 'Agora não é reforço';
+      const n=Math.floor(+a.n||0);
+      if(!own(a.id))return 'Escolha um território seu';
+      if(n<1||n>s.pool)return 'Sem tropas para colocar';
+      X(a.id).t+=n;s.pool-=n;s.placed.push([a.id,n]);break;}
+    case 'undo':{
+      if(s.phase!=='reinforce'||!s.placed.length)return 'Nada para desfazer';
+      const [id,n]=s.placed.pop();X(id).t-=n;s.pool+=n;break;}
+    case 'trade':{
+      if(s.phase!=='reinforce'||me.stars<3)return 'Precisa de 3 estandartes';
+      me.stars-=3;s.pool+=5;logp(s,P,me.name+' trocou 3 estandartes por +5 tropas.');break;}
+    case 'endReinforce':{
+      if(s.phase!=='reinforce')return 'Agora não é reforço';
+      if(s.pool>0)return 'Ainda tem tropas para colocar';
+      s.phase='attack';s.placed=[];break;}
+    case 'attack':{
+      if(s.phase!=='attack')return 'Agora não é ataque';
+      if(s.occupy)return 'Primeiro leve as tropas';
+      const {from,to}=a;
+      if(!own(from)||!IDS.includes(to)||X(to).o===P)return 'Ataque inválido';
+      if(!ADJ[from].includes(to))return 'Esses territórios não são vizinhos';
+      if(X(from).t<2)return 'Precisa de 2 ou mais tropas para atacar';
+      const def=X(to).o;let al=0,dl=0,rolls=0,ar=[],dr=[],an=0;
+      do{
+        an=Math.min(3,X(from).t-1);const dn=Math.min(2,X(to).t);
+        ar=Array.from({length:an},d6).sort((x,y)=>y-x);dr=Array.from({length:dn},d6).sort((x,y)=>y-x);
+        if(T[to].fort)dr[0]+=1;
+        for(let k=0;k<Math.min(an,dn);k++){if(ar[k]>dr[k]){X(to).t--;dl++}else{X(from).t--;al++}}
+        rolls++;
+      }while(a.blitz&&X(to).t>0&&X(from).t>1);
+      s.bid++;
+      const b={id:s.bid,from,to,att:P,def,ar,dr,al,dl,rolls,fort:T[to].fort,blitz:!!a.blitz,win:false};
+      if(X(to).t===0){
+        b.win=true;s.conq=true;X(to).o=P;
+        const dp=s.players[def];
+        logp(s,P,me.name+' conquistou '+T[to].name+' de '+dp.name+'.');
+        if(countT(s,def)===0){dp.alive=false;s.outN++;dp.out=s.outN;me.stars+=dp.stars;dp.stars=0;logp(s,def,dp.name+' foi eliminado por '+me.name+'!');b.elim=def}
+        s.occupy={from,to,min:Math.min(an,X(from).t-1),max:X(from).t-1};
+        if(s.occupy.min<1)s.occupy.min=1;
+        checkWin(s);
+        if(s.winner!=null){X(to).t=s.occupy.max;X(from).t-=s.occupy.max;s.occupy=null}
+      }
+      s.battle=b;break;}
+    case 'occupy':{
+      const o=s.occupy;if(!o)return 'Nada para mover';
+      const n=Math.floor(+a.n||0);if(n<o.min||n>o.max)return 'Quantidade inválida';
+      X(o.from).t-=n;X(o.to).t=n;s.occupy=null;break;}
+    case 'endAttack':{
+      if(s.phase!=='attack'||s.occupy)return 'Termine a conquista primeiro';
+      s.phase='move';s.battle=null;break;}
+    case 'move':{
+      if(s.phase!=='move'&&s.phase!=='attack')return 'Agora não dá para mover';
+      if(s.occupy)return 'Termine a conquista primeiro';
+      const n=Math.floor(+a.n||0);
+      if(!own(a.from)||!own(a.to)||a.from===a.to)return 'Movimento inválido';
+      if(!reach(s,a.from).has(a.to))return 'Esses territórios não estão ligados';
+      if(n<1||X(a.from).t-n<1)return 'Quantidade inválida';
+      X(a.from).t-=n;X(a.to).t+=n;
+      logp(s,P,me.name+' moveu '+n+' de '+T[a.from].name+' para '+T[a.to].name+'.');
+      nextTurn(s);break;}
+    case 'endTurn':{
+      if(s.phase==='reinforce')return 'Coloque suas tropas primeiro';
+      if(s.occupy)return 'Termine a conquista primeiro';
+      nextTurn(s);break;}
+    default:return 'Ação desconhecida';
+  }
+  s.seq++;return null;
+}
+
+/* ================= ESTADO DO APARELHO ================= */
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const K_LOCAL='seisilhas-local',K_HOST='seisilhas-host',K_CLIENT='seisilhas-client',K_ME='seisilhas-me';
+let mode=null;      // 'local' | 'host' | 'client'
+let S=null;         // estado da partida
+let myIdx=-1;       // índice do jogador neste aparelho (online)
+let ui={sel:null,atk:null,move:null,cover:null,lastBid:0,occN:0,mvN:0};
+const me=LS.get(K_ME)||{pid:'p'+Math.random().toString(36).slice(2,10),name:'',color:null};LS.set(K_ME,me);
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));}
+function ov(id,on){$(id).classList.toggle('on',on)}
+let toastT;function toast(m,ms=2600){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!['ovOcc','ovWin'].includes(o.id)){o.classList.remove('on');if(o.id==='ovAtk')ui.atk=null;if(o.id==='ovMove')ui.move=null;render()}}));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.remove('on'));
+function confirmBox(title,txt,yes,fn,bad){$('confBody').innerHTML=`<h2>${esc(title)}</h2><p style="margin:0">${esc(txt)}</p><div class="row"><button class="ghost" id="cfNo">Cancelar</button><button class="${bad?'bad':'pri'}" id="cfYes">${esc(yes)}</button></div>`;ov('ovConfirm',true);$('cfNo').onclick=()=>ov('ovConfirm',false);$('cfYes').onclick=()=>{ov('ovConfirm',false);fn()}}
+
+let wake=null;async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('game').classList.contains('on'))keepAwake()});
+
+/* ================= MAPA ================= */
+const svg=$('map');
+function drawStatic(){
+  let h=`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f6286"/><stop offset="1" stop-color="#073a55"/></linearGradient>
+  <pattern id="wv" width="60" height="40" patternUnits="userSpaceOnUse"><path d="M4 22q8-7 16 0t16 0" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2.5"/></pattern>
+  <g id="tower"><path d="M-9 8V-4h3v-4h3v4h2v-4h3v4h2v-4h3v4h-0V8z" fill="#2a1d12" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g></defs>
+  <rect width="600" height="826" fill="url(#sea)"/><rect width="600" height="826" fill="url(#wv)"/>`;
+  h+='<g>'+SEA_E.map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="#d9f2ff" stroke-opacity=".55" stroke-width="3.5" stroke-dasharray="7 8" stroke-linecap="round"/>`).join('')+'</g>';
+  const blob=(k,r,w,col)=>IDS.filter(i=>T[i].isl===k).map(i=>`<circle cx="${T[i].x}" cy="${T[i].y}" r="${r}" fill="${col}"/>`).join('')+LAND_E.filter(([a])=>T[a].isl===k).map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`).join('');
+  h+=Object.keys(ISL).map(k=>blob(k,50,84,ISL[k].shore)).join('');
+  h+=Object.keys(ISL).map(k=>blob(k,43,70,ISL[k].land)).join('');
+  h+='<g>'+LAND_E.map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="${ISL[T[a].isl].shore}" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>`).join('')+'</g>';
+  h+='<g font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="17" paint-order="stroke" stroke="#06324a" stroke-width="5" stroke-linejoin="round" fill="#fff">'+Object.keys(ISL).map(k=>{const I=ISL[k],x=SX(I.lx),y=SY(I.ly),anc=x<120?'start':x>480?'end':'middle';return `<text x="${x}" y="${y}" text-anchor="${anc}">${I.name} <tspan fill="#ffcf3f">+${I.bonus}</tspan></text>`}).join('')+'</g>';
+  h+='<g id="nodes"></g>';
+  svg.innerHTML=h;
+}
+function nodeState(){ // destaques para o jogador ativo
+  const st={sel:null,tgt:new Set()};
+  if(!S||!canAct())return st;
+  if(S.phase==='attack'&&ui.sel&&S.T[ui.sel].o===S.cur){st.sel=ui.sel;ADJ[ui.sel].forEach(n=>{if(S.T[n].o!==S.cur&&S.T[ui.sel].t>1)st.tgt.add(n)})}
+  if(S.phase==='move'&&ui.sel&&S.T[ui.sel].o===S.cur){st.sel=ui.sel;if(S.T[ui.sel].t>1)reach(S,ui.sel).forEach(n=>st.tgt.add(n))}
+  if(S.phase==='reinforce'&&ui.sel)st.sel=ui.sel;
+  return st;
+}
+function drawNodes(){
+  const st=nodeState(),g=$('nodes');
+  g.innerHTML=IDS.map(id=>{const t=T[id],x=S.T[id],p=S.players[x.o],mine=canAct()&&x.o===S.cur&&S.phase!=='end';
+    let ring='';if(st.sel===id)ring=`<circle class="ring sel" r="40"/>`;else if(st.tgt.has(id))ring=`<circle class="ring tgt" r="40"/>`;else if(mine&&(S.phase==='reinforce'||S.phase==='attack'&&x.t>1||S.phase==='move'&&x.t>1))ring=`<circle class="ring mine" r="37"/>`;
+    return `<g class="node" data-id="${id}" transform="translate(${t.x},${t.y})">${ring}<circle r="31" fill="${p.color}" stroke="#fff" stroke-width="3.5"/><circle r="31" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1" /><text y="9" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="27" fill="#fff" paint-order="stroke" stroke="rgba(0,0,0,.55)" stroke-width="4">${x.t}</text>${t.fort?'<use href="#tower" x="24" y="-24"/>':''}</g>`}).join('');
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(!g)return;tapNode(g.dataset.id)});
+
+/* ================= JOGO: INTERFACE ================= */
+function canAct(){if(!S||S.winner!=null)return false;if(mode==='local')return true;return myIdx===S.cur}
+function curP(){return S.players[S.cur]}
+function tapNode(id){
+  if(!S)return;const x=S.T[id],t=T[id];
+  if(!canAct()){toast(t.name+' ('+ISL[t.isl].name+'): '+S.players[x.o].name+', '+x.t+' tropa'+(x.t>1?'s':''));return}
+  if(S.phase==='reinforce'){
+    if(x.o!==S.cur){toast(t.name+' é de '+S.players[x.o].name);return}
+    if(S.pool<1){toast('Tropas já colocadas. Toque em Atacar.');return}
+    ui.sel=id;dispatch({type:'place',id,n:1});return;
+  }
+  if(S.phase==='attack'){
+    if(S.occupy)return;
+    if(x.o===S.cur){if(x.t<2){toast('Precisa de 2 ou mais tropas para atacar daqui');ui.sel=null}else ui.sel=(ui.sel===id?null:id);render();return}
+    if(ui.sel&&ADJ[ui.sel].includes(id)&&S.T[ui.sel].t>1){ui.atk={from:ui.sel,to:id};ui.lastBid=S.bid;render();return}
+    toast(ui.sel?'Esse território não é vizinho do seu':'Primeiro toque num território seu');return;
+  }
+  if(S.phase==='move'){
+    if(x.o!==S.cur){toast('Só dá para mover entre territórios seus');return}
+    if(ui.sel&&ui.sel!==id&&S.T[ui.sel].t>1&&reach(S,ui.sel).has(id)){ui.move={from:ui.sel,to:id};ui.mvN=S.T[ui.sel].t-1;render();return}
+    if(x.t<2){toast('Precisa de 2 ou mais tropas para mover daqui');return}
+    ui.sel=(ui.sel===id?null:id);render();
+  }
+}
+const PH={reinforce:'Reforço',attack:'Ataque',move:'Mover',end:'Fim'};
+function renderTop(){
+  $('plist').innerHTML=S.players.map((p,i)=>`<div class="pc ${i===S.cur&&S.winner==null?'cur':''} ${p.alive?'':'out'}"><b><i class="dot" style="background:${p.color}"></i>${esc(p.name)}${mode!=='local'&&i===myIdx?' (você)':''}</b><span>${countT(S,i)}/${S.target} terr.${p.stars?' · ★'+p.stars:''}</span></div>`).join('');
+}
+function renderPanel(){
+  const p=curP(),act=canAct();$('panel').style.setProperty('--pc',p.color);
+  let title=`<i class="dot" style="background:${p.color};width:16px;height:16px"></i><span>${act&&mode!=='local'?'Sua vez':esc(p.name)} · ${PH[S.phase]}</span><span class="tag">Rodada ${S.round}</span>`;
+  let hint='',btns='';
+  if(S.winner!=null){hint=esc(S.players[S.winner].name)+' venceu a partida!';btns='<button class="pri" id="bWin">Ver placar final</button>'}
+  else if(!act){
+    hint={reinforce:'Está posicionando as tropas de reforço.',attack:'Está atacando.',move:'Está movendo tropas.'}[S.phase]+' Toque num território para ver de quem é.';
+    if(mode==='host')btns='<button class="sm ghost" id="bSkip">Pular a vez de '+esc(p.name)+'</button>';
+  }else if(S.phase==='reinforce'){
+    hint=S.pool>0?`Toque nos seus territórios para colocar <b style="color:#fff">${S.pool}</b> tropa${S.pool>1?'s':''}.`:'Tudo posicionado. Hora de atacar!';
+    const isl=islandsOf(S,S.cur);if(isl.length&&S.pool>0)hint+=' Bônus de ilha: '+isl.map(k=>ISL[k].name).join(', ')+'.';
+    btns=`<button id="bUndo" ${S.placed.length?'':'disabled'}>Desfazer</button>`;
+    if(ui.sel&&S.pool>0&&S.T[ui.sel].o===S.cur)btns+=`<button id="bAll">Todas em ${esc(T[ui.sel].name)}</button>`;
+    if(p.stars>=3)btns+='<button id="bTrade">Trocar ★3 por +5</button>';
+    btns+=`<button class="pri" id="bEndR" ${S.pool?'disabled':''}>Atacar</button>`;
+  }else if(S.phase==='attack'){
+    hint=ui.sel?`Atacando de <b style="color:#fff">${esc(T[ui.sel].name)}</b>: toque num vizinho inimigo (anel girando).`:'Toque num território seu com 2+ tropas e depois num vizinho inimigo.';
+    btns='<button class="pri" id="bEndA">Terminar ataques</button>';
+  }else if(S.phase==='move'){
+    hint=ui.sel?`Mover de <b style="color:#fff">${esc(T[ui.sel].name)}</b>: toque no destino (anel girando).`:'Uma vez: leve tropas entre territórios seus ligados, ou encerre.';
+    btns='<button class="pri" id="bEndT">Encerrar vez</button>';
+  }
+  $('ptitle').innerHTML=title;$('phint').innerHTML=hint;$('pbtns').innerHTML=btns;
+  const L=S.log[S.log.length-1];$('ticker').textContent=L?L.txt:'';
+  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
+  on('bUndo',()=>dispatch({type:'undo'}));
+  on('bAll',()=>dispatch({type:'place',id:ui.sel,n:S.pool}));
+  on('bTrade',()=>dispatch({type:'trade'}));
+  on('bEndR',()=>{ui.sel=null;dispatch({type:'endReinforce'})});
+  on('bEndA',()=>{ui.sel=null;dispatch({type:'endAttack'})});
+  on('bEndT',()=>{ui.sel=null;dispatch({type:'endTurn'})});
+  on('bWin',()=>{ui.winSeen=null;renderWin(true)});
+  on('bSkip',()=>confirmBox('Pular a vez?','Use se '+p.name+' saiu ou o celular dele desligou. As tropas que faltam são colocadas ao acaso.','Pular',()=>dispatch({type:'skip'}),true));
+}
+function dieHtml(v,cls){return `<div class="die ${cls}">${v}</div>`}
+function renderAtk(){
+  if(!ui.atk||!canAct()||S.phase!=='attack'||S.occupy){ov('ovAtk',false);if(S.phase!=='attack'||!canAct())ui.atk=null;return}
+  const {from,to}=ui.atk,A=S.T[from],D=S.T[to];
+  if(A.o!==S.cur||D.o===S.cur){ov('ovAtk',false);ui.atk=null;return}
+  const b=S.battle&&S.battle.id>ui.lastBid&&S.battle.from===from&&S.battle.to===to?S.battle:null;
+  const pa=S.players[A.o],pd=S.players[D.o],can=A.t>1;
+  let dice='',res='';
+  if(b){
+    const k=Math.min(b.ar.length,b.dr.length);
+    const ad=b.ar.map((v,i)=>dieHtml(v,i<k&&!(v>b.dr[i])?'lose':'')).join('');
+    const dd=b.dr.map((v,i)=>dieHtml(v,'def '+(i<k&&b.ar[i]>v?'lose':''))).join('');
+    dice=[ad,dd];
+    res=(b.rolls>1?b.rolls+' rodadas: ':'')+'ataque perdeu '+b.al+', defesa perdeu '+b.dl+'.';
+  }
+  $('atkBody').innerHTML=`<h2>Ataque</h2>
+  <div class="vs"><div class="side" style="border:3px solid ${pa.color}"><div class="nm">${esc(T[from].name)}</div><div class="tp">${A.t}</div><div class="muted" style="font-size:13px">${esc(pa.name)}</div><div class="dice">${b?dice[0]:''}</div></div>
+  <b style="font-size:20px">×</b>
+  <div class="side" style="border:3px solid ${pd.color}"><div class="nm">${esc(T[to].name)}${T[to].fort?' (forte)':''}</div><div class="tp">${D.t}</div><div class="muted" style="font-size:13px">${esc(pd.name)}</div><div class="dice">${b?dice[1]:''}</div></div></div>
+  <div class="res">${b?esc(res):can?'Até '+Math.min(3,A.t-1)+' dados contra '+Math.min(2,D.t)+(T[to].fort?'. O forte dá +1 no maior dado da defesa.':'.'):''}</div>
+  ${can?`<div class="row"><button class="pri" id="aRoll">Rolar dados</button><button id="aBlitz">Até o fim</button></div>`:'<div class="res" style="color:var(--danger)">Sem tropas para continuar daqui.</div>'}
+  <button class="ghost" id="aStop">${b?'Parar ataque':'Cancelar'}</button>`;
+  ov('ovAtk',true);
+  if($('aRoll'))$('aRoll').onclick=()=>dispatch({type:'attack',from,to});
+  if($('aBlitz'))$('aBlitz').onclick=()=>dispatch({type:'attack',from,to,blitz:true});
+  $('aStop').onclick=()=>{ui.atk=null;ov('ovAtk',false);if(S.T[from].t<2)ui.sel=null;render()};
+}
+function renderOcc(){
+  const o=S.occupy;
+  if(!o||!canAct()){ov('ovOcc',false);ui.occKey=null;return}
+  const key=S.bid;if(ui.occKey!==key){ui.occKey=key;ui.occN=o.max}
+  ui.occN=Math.max(o.min,Math.min(o.max,ui.occN));
+  const b=S.battle;
+  $('occBody').innerHTML=`<h2>${esc(T[o.to].name)} é seu!</h2>
+  ${b&&b.elim!=null?`<p style="margin:0;color:var(--accent);font-weight:700">${esc(S.players[b.elim].name)} foi eliminado!</p>`:''}
+  <p class="muted" style="margin:0">Quantas tropas vão de ${esc(T[o.from].name)} para lá?</p>
+  <div class="stepper"><button id="oM">−</button><output id="oN">${ui.occN}</output><button id="oP">+</button></div>
+  <div class="row"><button class="sm ghost" id="oMin">Mínimo (${o.min})</button><button class="sm ghost" id="oMax">Máximo (${o.max})</button></div>
+  <button class="pri big" id="oGo">Mover ${ui.occN}</button>`;
+  ov('ovOcc',true);ov('ovAtk',false);
+  const set=n=>{ui.occN=n;renderOcc()};
+  $('oM').onclick=()=>set(ui.occN-1);$('oP').onclick=()=>set(ui.occN+1);$('oMin').onclick=()=>set(o.min);$('oMax').onclick=()=>set(o.max);
+  $('oGo').onclick=()=>{const n=ui.occN;ui.atk=null;ui.sel=S.T[o.from].t-n>1?o.from:o.to;if(S.T[ui.sel].t-(ui.sel===o.to?0:n)<2&&n<2)ui.sel=null;dispatch({type:'occupy',n})};
+}
+function renderMove(){
+  const m=ui.move;
+  if(!m||!canAct()||S.phase!=='move'){ov('ovMove',false);if(S.phase!=='move')ui.move=null;return}
+  const max=S.T[m.from].t-1;ui.mvN=Math.max(1,Math.min(max,ui.mvN));
+  $('moveBody').innerHTML=`<h2>Mover tropas</h2><p class="muted" style="margin:0">De ${esc(T[m.from].name)} para ${esc(T[m.to].name)}. Depois disso a vez passa.</p>
+  <div class="stepper"><button id="mM">−</button><output>${ui.mvN}</output><button id="mP">+</button></div>
+  <div class="row"><button class="ghost" id="mNo">Cancelar</button><button class="pri" id="mGo">Mover ${ui.mvN}</button></div>`;
+  ov('ovMove',true);
+  $('mM').onclick=()=>{ui.mvN--;renderMove()};$('mP').onclick=()=>{ui.mvN++;renderMove()};
+  $('mNo').onclick=()=>{ui.move=null;ov('ovMove',false);render()};
+  $('mGo').onclick=()=>{const n=ui.mvN;const mv=ui.move;ui.move=null;ui.sel=null;ov('ovMove',false);dispatch({type:'move',from:mv.from,to:mv.to,n})};
+}
+function rankRows(){
+  return S.players.map((p,i)=>({p,i,t:countT(S,i),tr:troopsOf(S,i)})).sort((a,b)=>(b.i===S.winner)-(a.i===S.winner)||(b.p.alive-a.p.alive)||(b.t-a.t)||(b.p.out-a.p.out)||(b.tr-a.tr));
+}
+function scoreTable(){
+  return `<table><thead><tr><th>Jogador</th><th class="n">Terr.</th><th class="n">Tropas</th><th class="n">★</th></tr></thead><tbody>${rankRows().map(r=>`<tr><td><i class="dot" style="background:${r.p.color}"></i> ${esc(r.p.name)}${r.p.alive?'':' <small class="muted">(fora)</small>'}</td><td class="n">${r.t}</td><td class="n">${r.tr}</td><td class="n">${r.p.stars}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderScore(){
+  $('scoreBody').innerHTML=`<h2>Placar</h2><p class="muted" style="margin:0">Meta: ${S.target} territórios. Rodada ${S.round}.</p>${scoreTable()}
+  <h3>Ilhas e bônus</h3><table><tbody>${Object.keys(ISL).map(k=>{const ids=IDS.filter(i=>T[i].isl===k),own=ids.every(i=>S.T[i].o===S.T[ids[0]].o)?S.players[S.T[ids[0]].o]:null;return `<tr><td>${ISL[k].name}</td><td class="n">${ids.length} terr.</td><td class="n">+${ISL[k].bonus}</td><td>${own?`<i class="dot" style="background:${own.color}"></i> ${esc(own.name)}`:'<span class="muted">dividida</span>'}</td></tr>`}).join('')}</tbody></table>
+  <h3>Últimos lances</h3><div class="muted" style="font-size:14px">${S.log.slice(-8).reverse().map(l=>esc(l.txt)).join('<br>')}</div>
+  <button class="pri" data-close2>Fechar</button>`;
+  $('scoreBody').querySelector('[data-close2]').onclick=()=>ov('ovScore',false);
+  ov('ovScore',true);
+}
+function renderWin(force){
+  if(S.winner==null){ov('ovWin',false);return}
+  if(!force&&ui.winSeen===S.seq)return;
+  ui.winSeen=S.seq;
+  const w=S.players[S.winner];
+  const again=mode==='local'?'<button class="pri" id="wNew">Jogar de novo</button>':mode==='host'?'<button class="pri" id="wNew">Nova partida com a sala</button>':'<p class="status">Quem criou a sala pode começar outra.</p>';
+  $('winBody').innerHTML=`<h2 style="color:${w.color};font-size:40px">${esc(w.name)} venceu!</h2><p class="muted" style="margin:0">${S.round} rodadas.</p>${scoreTable()}<div class="row"><button class="ghost" id="wMap">Ver o mapa</button>${again}</div><button class="ghost" id="wHome">Sair para o início</button>`;
+  ov('ovWin',true);
+  $('wMap').onclick=()=>ov('ovWin',false);
+  if($('wNew'))$('wNew').onclick=()=>{ov('ovWin',false);if(mode==='local')openSetup(S.players.map(p=>({name:p.name,color:p.color})));else hostBackToLobby()};
+  $('wHome').onclick=()=>{ov('ovWin',false);leaveToHome()};
+}
+function renderCover(){
+  if(mode!=='local'||!S||S.winner!=null){$('cover').classList.remove('on');return}
+  const key=S.turn;
+  if(ui.cover===key){$('cover').classList.remove('on');return}
+  const p=curP();$('cover').style.background=p.color;$('coverName').textContent=p.name;
+  $('coverSub').textContent='Rodada '+S.round+' · você recebe '+S.pool+' tropas'+(p.stars?' · ★'+p.stars:'');
+  $('cover').classList.add('on');
+}
+$('coverGo').onclick=()=>{ui.cover=S.turn;$('cover').classList.remove('on')};
+function render(){
+  if(!S)return;
+  drawNodes();renderTop();renderPanel();renderAtk();renderOcc();renderMove();renderCover();renderWin();
+  if($('ovScore').classList.contains('on'))renderScore();
+}
+$('menuBtn').onclick=()=>{
+  let h='<h2>Menu</h2><button id="mScore">Placar e ilhas</button><button id="mHow">Como jogar</button>';
+  if(mode==='host')h+='<p class="status">Sala '+esc(hostCode||'')+'</p>';
+  if(mode==='client')h+='<p class="status">Sala '+esc(cl.code||'')+'</p>';
+  h+=`<button class="ghost" id="mExit">${mode==='local'?'Sair (a partida fica salva)':mode==='host'?'Encerrar a sala':'Sair da sala'}</button>`;
+  if(mode==='local')h+='<button class="bad" id="mNew">Apagar e começar outra</button>';
+  h+='<button class="pri" id="mClose">Voltar ao jogo</button>';
+  $('menuBody').innerHTML=h;ov('ovMenu',true);
+  $('mScore').onclick=()=>{ov('ovMenu',false);renderScore()};
+  $('mHow').onclick=()=>{ov('ovMenu',false);ov('ovHow',true)};
+  $('mClose').onclick=()=>ov('ovMenu',false);
+  $('mExit').onclick=()=>{ov('ovMenu',false);if(mode==='host')confirmBox('Encerrar a sala?','A partida acaba para todos.','Encerrar',()=>{LS.del(K_HOST);leaveToHome()},true);else if(mode==='client')confirmBox('Sair da sala?','Você pode voltar depois pelo início.','Sair',leaveToHome);else leaveToHome()};
+  if($('mNew'))$('mNew').onclick=()=>{ov('ovMenu',false);confirmBox('Apagar a partida?','A partida salva neste celular some.','Apagar',()=>{LS.del(K_LOCAL);S=null;openSetup()},true)};
+};
+
+/* ================= DESPACHO ================= */
+function dispatch(a){
+  if(mode==='local'){const err=apply(S,a,S.cur);if(err)toast(err);saveLocal();render();return}
+  if(mode==='host'){const err=apply(S,a,a.type==='skip'?S.cur:myIdx);if(err)toast(err);hostSave();hostBroadcastState();render();return}
+  if(mode==='client'){clSend({t:'act',pid:me.pid,a});}
+}
+function saveLocal(){LS.set(K_LOCAL,S);try{window.claude?.hot?.snapshot?.(()=>({local:S}))}catch(e){}}
+function startGameScreen(){show('game');render();keepAwake()}
+
+/* ================= TELA INICIAL / CONFIG LOCAL ================= */
+function refreshHome(){
+  const L=LS.get(K_LOCAL);$('hResume').hidden=!(L&&L.v===3&&L.winner==null);
+  const H=LS.get(K_HOST),C=LS.get(K_CLIENT);
+  const rj=$('hRejoin');rj.hidden=!(H&&H.code||C&&C.code);
+  if(H&&H.code)rj.textContent='Voltar para a sua sala '+H.code;else if(C&&C.code)rj.textContent='Voltar para a sala '+C.code;
+}
+$('hResume').onclick=()=>{S=LS.get(K_LOCAL);mode='local';ui={sel:null,atk:null,move:null,cover:null,lastBid:S.bid};startGameScreen()};
+$('hLocal').onclick=()=>{const L=LS.get(K_LOCAL);if(L&&L.v===3&&L.winner==null)confirmBox('Começar outra?','Já existe uma partida salva neste celular. Ela será apagada.','Começar outra',()=>openSetup(),true);else openSetup()};
+$('hHow').onclick=()=>ov('ovHow',true);
+$('wHow').onclick=()=>ov('ovHow',true);
+let setup={n:4,dur:'media',rows:[]};
+function openSetup(prev){
+  if(prev){setup.n=prev.length;setup.rows=prev.map(r=>({...r}))}
+  while(setup.rows.length<6){const used=setup.rows.map(r=>r.color);setup.rows.push({name:'',color:COLORS.map(c=>c[1]).find(c=>!used.includes(c))})}
+  show('setup');renderSetup();
+}
+function chipRow(el,items,sel,fn){el.innerHTML=items.map(([v,l])=>`<button class="${v==sel?'sel':''}" data-v="${v}">${l}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
+function swatchRow(el,sel,used,fn){el.innerHTML=COLORS.map(([n,c])=>`<button class="sw ${c===sel?'sel':''} ${used.includes(c)&&c!==sel?'used':''}" style="background:${c}" data-c="${c}" aria-label="${n}"></button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.c))}
+function renderSetup(){
+  chipRow($('sCount'),[[3,'3'],[4,'4'],[5,'5'],[6,'6']],setup.n,v=>{setup.n=+v;renderSetup()});
+  chipRow($('sDur'),Object.entries(DUR).map(([k,d])=>[k,d.label]),setup.dur,v=>{setup.dur=v;renderSetup()});
+  $('sDurHint').textContent=durHint(setup.dur,setup.n);
+  const rows=setup.rows.slice(0,setup.n);
+  $('sRows').innerHTML=rows.map((r,i)=>`<div class="prow"><input id="sN${i}" maxlength="14" placeholder="Jogador ${i+1}" value="${esc(r.name)}" autocomplete="off"><div class="swatches" id="sS${i}"></div></div>`).join('');
+  rows.forEach((r,i)=>{
+    $('sN'+i).oninput=e=>{r.name=e.target.value};
+    const used=rows.filter((_,j)=>j!==i).map(x=>x.color);
+    swatchRow($('sS'+i),r.color,used,c=>{const other=rows.find((x,j)=>j!==i&&x.color===c);if(other)other.color=r.color;r.color=c;renderSetup()});
+  });
+}
+$('sBack').onclick=()=>{show('home');refreshHome()};
+$('sGo').onclick=()=>{
+  const rows=setup.rows.slice(0,setup.n).map((r,i)=>({name:(r.name||'').trim()||'Jogador '+(i+1),color:r.color}));
+  S=newGame(rows,setup.dur);mode='local';ui={sel:null,atk:null,move:null,cover:null,lastBid:0};saveLocal();startGameScreen();
+};
+function leaveToHome(){
+  if(mode==='host')hostStop();if(mode==='client')clStop();
+  mode=null;S=null;document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));$('cover').classList.remove('on');
+  show('home');refreshHome();
+}
+
+/* ================= REDE (PeerJS) ================= */
+const PREFIX='seisilhas-v1-';
+const INSIDE_CLAUDE=/(^|\.)claude\.(ai|site)$|claudeusercontent/.test(location.hostname)||(()=>{try{return window.top!==window.self}catch(e){return true}})();
+const netOK=()=>!INSIDE_CLAUDE&&typeof Peer!=='undefined'&&typeof RTCPeerConnection!=='undefined';
+function netWhy(){return INSIDE_CLAUDE?'Aqui dentro do Claude a conexão entre celulares não funciona. Use o link do jogo fora do Claude.':typeof RTCPeerConnection==='undefined'?'Este navegador ou esta página não permite conexão entre celulares. Abra o link do jogo no Chrome.':'Não deu para carregar a parte de conexão. Confira a internet e recarregue.'}
+const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const newCode=()=>Array.from({length:4},()=>CODE_CH[rnd(CODE_CH.length)]).join('');
+function setNet(txt,bad){const d=$('netdot');d.textContent=txt;d.classList.toggle('on',!!txt);d.style.color=bad?'#ff8a7a':'#bdf5c9'}
+
+/* ---- anfitrião ---- */
+let hostPeer=null,hostCode=null,conns=new Map(),lobby=null,hostRetry=null;
+function hostStart(resume){
+  if(!netOK()){toast(netWhy(),5000);return}
+  const saved=resume?LS.get(K_HOST):null;
+  mode='host';
+  if(saved&&saved.code){hostCode=saved.code;lobby=saved.lobby;S=saved.state||null}
+  else{hostCode=newCode();lobby={dur:'media',players:[{pid:me.pid,name:me.name||'',color:me.color||COLORS[0][1]}]};S=null}
+  hostSave();
+  if(S){myIdx=S.players.findIndex(p=>p.pid===me.pid);ui={sel:null,atk:null,move:null,cover:null,lastBid:S.bid};startGameScreen();setNet('Abrindo sala…')}
+  else openLobby();
+  hostOpenPeer();
+}
+function hostOpenPeer(){
+  clearTimeout(hostRetry);
+  try{hostPeer&&hostPeer.destroy()}catch(e){}
+  const p=new Peer(PREFIX+hostCode);hostPeer=p;
+  p.on('open',()=>{$('lStatus').textContent='Sala aberta. Esperando os outros entrarem.';$('lStatus').className='status';setNet(S?'Sala '+hostCode+' aberta':'');if(S)setTimeout(()=>setNet(''),2500)});
+  p.on('connection',c=>{
+    c.on('data',d=>hostOnData(c,d));
+    c.on('close',()=>{for(const [k,v] of conns)if(v===c)conns.delete(k);hostLobbyBroadcast()});
+    c.on('error',()=>{});
+  });
+  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+  p.on('error',e=>{
+    if(e.type==='unavailable-id'){$('lStatus').textContent='Reabrindo a sala…';hostRetry=setTimeout(hostOpenPeer,4000);return}
+    if(['network','server-error','socket-error','socket-closed'].includes(e.type)){$('lStatus').textContent='Sem conexão com a internet. Tentando de novo…';$('lStatus').className='status bad';setNet('Sem internet',true);hostRetry=setTimeout(hostOpenPeer,4000)}
+  });
+}
+function hostStop(){clearTimeout(hostRetry);try{hostPeer&&hostPeer.destroy()}catch(e){}hostPeer=null;conns.clear();LS.del(K_HOST)}
+function hostSave(){LS.set(K_HOST,{code:hostCode,lobby,state:S})}
+function hostSend(c,m){try{c.open&&c.send(m)}catch(e){}}
+function hostOnData(c,d){
+  if(!d||typeof d!=='object')return;
+  const pid=typeof d.pid==='string'?d.pid.slice(0,24):null;if(!pid)return;
+  if(d.t==='hello'){
+    conns.set(pid,c);
+    if(S){const i=S.players.findIndex(p=>p.pid===pid);if(i<0){hostSend(c,{t:'err',msg:'A partida já começou sem você. Espere a próxima.'});return}hostSend(c,{t:'state',s:S});return}
+    let pl=lobby.players.find(p=>p.pid===pid);
+    if(!pl){if(lobby.players.length>=6){hostSend(c,{t:'err',msg:'A sala está cheia (6 jogadores).'});return}pl={pid};lobby.players.push(pl)}
+    pl.name=String(d.name||'').trim().slice(0,14)||'Jogador '+(lobby.players.indexOf(pl)+1);
+    const want=COLORS.some(x=>x[1]===d.color)?d.color:null;
+    const used=lobby.players.filter(p=>p!==pl).map(p=>p.color);
+    pl.color=want&&!used.includes(want)?want:(pl.color&&!used.includes(pl.color)?pl.color:COLORS.map(x=>x[1]).find(x=>!used.includes(x)));
+    hostSave();renderLobby();hostLobbyBroadcast();return;
+  }
+  if(d.t==='act'&&S){
+    const i=S.players.findIndex(p=>p.pid===pid);if(i<0)return;
+    const a=d.a;if(!a||a.type==='skip')return;
+    const err=apply(S,a,i);if(err){hostSend(c,{t:'err',msg:err});return}
+    hostSave();hostBroadcastState();render();
+  }
+}
+function hostLobbyBroadcast(){if(S)return;const m={t:'lobby',lobby};for(const c of conns.values())hostSend(c,m)}
+function hostBroadcastState(){const m={t:'state',s:S};for(const c of conns.values())hostSend(c,m)}
+function openLobby(){show('lobby');renderLobby()}
+function renderLobby(){
+  $('lCode').textContent=hostCode;
+  const mine=lobby.players[0];
+  if(document.activeElement!==$('lName'))$('lName').value=mine.name||'';
+  swatchRow($('lSw'),mine.color,lobby.players.slice(1).map(p=>p.color),c=>{if(lobby.players.some((p,i)=>i&&p.color===c)){toast('Essa cor já é de outro jogador');return}mine.color=c;me.color=c;LS.set(K_ME,me);hostSave();renderLobby();hostLobbyBroadcast()});
+  $('lCount').textContent=lobby.players.length;
+  $('lPlayers').innerHTML=lobby.players.map((p,i)=>`<div class="plrow"><i class="dot" style="background:${p.color}"></i>${esc(p.name||'Você')}${i===0?' <small>(você)</small>':conns.has(p.pid)?'':' <small>(desconectado)</small>'}${i?`<button class="sm ghost" data-kick="${i}">Tirar</button>`:''}</div>`).join('');
+  $('lPlayers').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const p=lobby.players[+b.dataset.kick];const c=conns.get(p.pid);if(c)hostSend(c,{t:'err',msg:'Você foi tirado da sala.',kick:true});lobby.players.splice(+b.dataset.kick,1);hostSave();renderLobby();hostLobbyBroadcast()});
+  chipRow($('lDur'),Object.entries(DUR).map(([k,d])=>[k,d.label]),lobby.dur,v=>{lobby.dur=v;hostSave();renderLobby();hostLobbyBroadcast()});
+  $('lDurHint').textContent=durHint(lobby.dur,Math.max(3,lobby.players.length));
+  const n=lobby.players.length;$('lGo').disabled=n<3;$('lGo').textContent=n<3?'Começar (mín. 3)':'Começar com '+n;
+}
+$('lName').oninput=e=>{lobby.players[0].name=e.target.value.slice(0,14);me.name=lobby.players[0].name;LS.set(K_ME,me);hostSave();$('lPlayers').firstElementChild&&renderLobbyNamesOnly();hostLobbyBroadcast()};
+function renderLobbyNamesOnly(){const r=$('lPlayers').firstElementChild;if(r)r.childNodes[1].textContent=lobby.players[0].name||'Você'}
+$('lCopy').onclick=()=>{const u=location.href.split('#')[0];try{navigator.clipboard.writeText(u).then(()=>toast('Link copiado'),()=>toast(u,5000))}catch(e){toast(u,5000)}};
+$('lBack').onclick=()=>confirmBox('Fechar a sala?','Quem entrou vai ser desconectado.','Fechar',leaveToHome,true);
+$('lGo').onclick=()=>{
+  const list=lobby.players.map((p,i)=>({pid:p.pid,name:(p.name||'').trim()||'Jogador '+(i+1),color:p.color}));
+  if(list.length<3)return;
+  S=newGame(list,lobby.dur);myIdx=S.players.findIndex(p=>p.pid===me.pid);ui={sel:null,atk:null,move:null,cover:null,lastBid:0};
+  hostSave();hostBroadcastState();startGameScreen();
+};
+function hostBackToLobby(){
+  lobby.players=S.players.map(p=>({pid:p.pid,name:p.name,color:p.color}));
+  const mine=lobby.players.findIndex(p=>p.pid===me.pid);if(mine>0)lobby.players.unshift(lobby.players.splice(mine,1)[0]);
+  S=null;hostSave();for(const c of conns.values())hostSend(c,{t:'lobby',lobby});openLobby();
+}
+$('hHost').onclick=()=>{
+  const H=LS.get(K_HOST);
+  if(H&&H.code)confirmBox('Criar outra sala?','Sua sala '+H.code+' será fechada.','Criar outra',()=>{LS.del(K_HOST);hostStart(false)},true);else hostStart(false);
+};
+
+/* ---- convidado ---- */
+let cl={peer:null,conn:null,code:null,retry:null,ok:false,tries:0};
+function clStart(code,name,color){
+  if(!netOK()){$('jStatus').textContent=netWhy();$('jStatus').className='status bad';return}
+  mode='client';cl.code=code;me.name=name;me.color=color;LS.set(K_ME,me);LS.set(K_CLIENT,{code});
+  cl.tries=0;clConnect();
+}
+function clConnect(){
+  clearTimeout(cl.retry);
+  const go=()=>{
+    const c=cl.peer.connect(PREFIX+cl.code,{reliable:true});cl.conn=c;
+    c.on('open',()=>{cl.ok=true;cl.tries=0;setNet('');c.send({t:'hello',pid:me.pid,name:me.name,color:me.color})});
+    c.on('data',clOnData);
+    c.on('close',()=>{if(mode!=='client')return;setNet('Reconectando…',true);$('wStatus').textContent='Conexão caiu. Reconectando…';cl.retry=setTimeout(clConnect,2500)});
+    c.on('error',()=>{});
+  };
+  if(cl.peer&&!cl.peer.destroyed&&cl.peer.open){go();return}
+  try{cl.peer&&cl.peer.destroy()}catch(e){}
+  const p=new Peer();cl.peer=p;
+  p.on('open',go);
+  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+  p.on('error',e=>{
+    if(mode!=='client')return;
+    cl.tries++;
+    if(e.type==='peer-unavailable'){
+      if(!S&&!cl.ok&&cl.tries>=1){$('jStatus').textContent='Sala '+cl.code+' não encontrada. Confira o código e se o celular de quem criou está com o jogo aberto.';$('jStatus').className='status bad';$('jGo').disabled=false;mode=null;return}
+      setNet('Procurando a sala…',true);
+    }else setNet('Sem internet…',true);
+    cl.retry=setTimeout(clConnect,2500);
+  });
+}
+function clStop(){clearTimeout(cl.retry);try{cl.peer&&cl.peer.destroy()}catch(e){}cl={peer:null,conn:null,code:null,retry:null,ok:false,tries:0};LS.del(K_CLIENT)}
+function clSend(m){if(cl.conn&&cl.conn.open)cl.conn.send(m);else toast('Sem conexão com a sala. Tentando de novo…')}
+function clOnData(d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='err'){toast(String(d.msg||'Erro'),4000);if(d.kick){leaveToHome()}else if(!S&&!$('wait').classList.contains('on')){$('jStatus').textContent=String(d.msg||'');$('jStatus').className='status bad';$('jGo').disabled=false}return}
+  if(d.t==='lobby'&&d.lobby){S=null;showWait(d.lobby);return}
+  if(d.t==='state'&&d.s){
+    const first=!S||!$('game').classList.contains('on');
+    const prevTurn=S&&S.turn;
+    S=d.s;myIdx=S.players.findIndex(p=>p.pid===me.pid);
+    if(first){ui={sel:null,atk:null,move:null,cover:null,lastBid:S.bid};startGameScreen();}
+    else{if(prevTurn!==S.turn){ui.sel=null;ui.atk=null;ui.move=null;if(myIdx===S.cur){toast('Sua vez!');try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}}render()}
+    if(!first&&S.battle&&S.battle.id!==ui.seenBattle&&myIdx!==S.cur){ui.seenBattle=S.battle.id;const b=S.battle;toast(S.players[b.att].name+' atacou '+T[b.to].name+(b.win?' e conquistou!':': perdeu '+b.al+', defesa perdeu '+b.dl))}
+  }
+}
+function showWait(L){
+  show('wait');$('wCode').textContent=cl.code;$('wStatus').textContent='Esperando quem criou a sala começar…';
+  $('wPlayers').innerHTML=L.players.map(p=>`<div class="plrow"><i class="dot" style="background:${p.color}"></i>${esc(p.name)}${p.pid===me.pid?' <small>(você)</small>':''}</div>`).join('');
+  $('wDur').textContent='Duração: '+DUR[L.dur].label+'. '+durHint(L.dur,Math.max(3,L.players.length));
+  const mine=L.players.find(p=>p.pid===me.pid);if(mine&&mine.color!==me.color){me.color=mine.color;LS.set(K_ME,me)}
+}
+let joinColor=null;
+function openJoin(){show('join');$('jName').value=me.name||'';$('jStatus').textContent='';$('jGo').disabled=false;joinColor=me.color||COLORS[1][1];renderJoinSw()}
+function renderJoinSw(){swatchRow($('jSw'),joinColor,[],c=>{joinColor=c;renderJoinSw()})}
+$('hJoin').onclick=()=>{const C=LS.get(K_CLIENT);if(C&&C.code)$('jCode').value=C.code;openJoin()};
+$('jBack').onclick=()=>{if(mode==='client')clStop();mode=null;show('home');refreshHome()};
+$('jGo').onclick=()=>{
+  const code=$('jCode').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(code.length!==4){$('jStatus').textContent='O código tem 4 letras.';$('jStatus').className='status bad';return}
+  const name=$('jName').value.trim().slice(0,14);if(!name){$('jStatus').textContent='Digite seu nome.';$('jStatus').className='status bad';return}
+  $('jStatus').textContent='Entrando na sala '+code+'…';$('jStatus').className='status';$('jGo').disabled=true;
+  clStart(code,name,joinColor);
+};
+$('wLeave').onclick=()=>confirmBox('Sair da sala?','Você pode entrar de novo com o código.','Sair',leaveToHome);
+$('hRejoin').onclick=()=>{
+  const H=LS.get(K_HOST),C=LS.get(K_CLIENT);
+  if(H&&H.code){hostStart(true);return}
+  if(C&&C.code){show('wait');$('wCode').textContent=C.code;$('wStatus').textContent='Reconectando…';$('wPlayers').innerHTML='';clStart(C.code,me.name||'Jogador',me.color)}
+};
+
+/* ================= INÍCIO ================= */
+drawStatic();
+if(!netOK()){const w=$('hNetWarn');w.hidden=false;w.textContent=INSIDE_CLAUDE||typeof RTCPeerConnection==='undefined'?'Aqui dentro do Claude a conexão entre celulares não funciona. Use o modo de um celular só, ou abra o link do jogo fora do Claude.':'A parte de conexão não carregou. Confira a internet e recarregue a página.';$('hHost').disabled=true;$('hJoin').disabled=true}
+refreshHome();
+const boot=d=>{if(d&&d.local&&!LS.get(K_LOCAL))LS.set(K_LOCAL,d.local);refreshHome()};
+try{window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{})}catch(e){}
+window.__seis={get S(){return S},apply,newGame,reach,reinf,ADJ,T,IDS,dispatch,get mode(){return mode},get ui(){return ui}};
+}
+</script>
+</body>
+</html>
