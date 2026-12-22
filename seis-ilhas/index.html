@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Seis Ilhas</title>
-<meta name="claude:search" content="Seis Ilhas é um jogo de estratégia de conquista de território para 3 a 6 jogadores, num arquipélago ilustrado sorteado a cada partida, que cresce com o número de jogadores, de 36 a 55 territórios. Cada jogador reforça, ataca com dados e move tropas para dominar o mapa. Dá para jogar num celular só, passando de mão em mão, ou cada um no seu celular numa sala com código. Parecido com jogos de tabuleiro de guerra e dominação.">
+<meta name="claude:search" content="Seis Ilhas é um jogo de estratégia de conquista de território para 2 a 6 jogadores, num arquipélago ilustrado sorteado a cada partida, que cresce com o número de jogadores, de 30 a 55 territórios. Cada jogador reforça, ataca com dados e move tropas para dominar o mapa. Dá para jogar num celular só, passando de mão em mão, ou cada um no seu celular numa sala com código. Parecido com jogos de tabuleiro de guerra e dominação.">
 <meta name="theme-color" content="#0a4560">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,7 +154,7 @@ td.n,th.n{text-align:right}
         <circle cx="76" cy="96" r="15" fill="#e5383b" stroke="#fff" stroke-width="3"/><circle cx="166" cy="72" r="15" fill="#2f6fed" stroke="#fff" stroke-width="3"/><circle cx="270" cy="88" r="15" fill="#f7c31a" stroke="#fff" stroke-width="3"/><circle cx="184" cy="138" r="15" fill="#2bb34a" stroke="#fff" stroke-width="3"/>
       </svg>
       <h1>Seis Ilhas</h1>
-      <p>Conquista de território para 3 a 6 jogadores</p>
+      <p>Conquista de território para 2 a 6 jogadores</p>
     </div>
     <button id="hResume" class="big pri" hidden>Continuar partida</button>
     <button id="hRejoin" class="big pri" hidden>Voltar para a sala</button>
@@ -200,7 +200,7 @@ td.n,th.n{text-align:right}
     <div class="card"><h3>Na sala (<span id="lCount">1</span>/6)</h3><div id="lPlayers" class="wrap" style="gap:6px"></div></div>
     <div class="card"><h3>Duração</h3><div id="lDur" class="chips"></div><p id="lDurHint" class="muted" style="margin:0"></p></div>
     <p class="status">Deixe este celular com o jogo aberto até o fim: a partida roda nele.</p>
-    <div class="row"><button id="lBack" class="ghost">Fechar sala</button><button id="lGo" class="pri" disabled>Começar (mín. 3)</button></div>
+    <div class="row"><button id="lBack" class="ghost">Fechar sala</button><button id="lGo" class="pri" disabled>Começar (mín. 2)</button></div>
   </div>
 </section>
 
@@ -258,8 +258,9 @@ td.n,th.n{text-align:right}
     <li><b>Ataque:</b> toque num território seu com 2 ou mais tropas e depois num vizinho inimigo (ligado por estrada ou rota de barco). Ataca com até 3 dados, quem defende rola até 2. Os maiores dados se comparam: o maior vence e empate é da defesa. Quem perde cada par tira 1 tropa. Zerou a defesa, o território é seu e você leva tropas para lá.</li>
     <li><b>Mover:</b> uma vez por vez, leve tropas entre territórios seus ligados. Depois a vez passa.</li>
   </ol>
-  <p><b>Mapa:</b> sorteado a cada partida e cresce com o número de jogadores (uns 36 territórios com 3, até 55 com 6). Arraste para andar, use dois dedos ou os botões + e − para o zoom.</p>
+  <p><b>Mapa:</b> sorteado a cada partida e cresce com o número de jogadores (uns 30 territórios com 2, 36 com 3, até 55 com 6). Arraste para andar, use dois dedos ou os botões + e − para o zoom.</p>
   <p><b>Rotas longas</b> (pontilhado amarelo pela borda do mapa) ligam as pontas distantes: os dois territórios são vizinhos.</p>
+  <p><b>Com 2 jogadores</b>, quem começa recebe só 3 tropas no primeiro reforço, para compensar sair na frente.</p>
   <p><b>Fortes</b> (ícone de torre) dão +1 no maior dado de quem defende.</p>
   <p><b>Estandartes:</b> conquistou pelo menos um território na vez, ganha 1. Três estandartes valem +5 tropas no reforço. Quem elimina alguém fica com os estandartes dele.</p>
   <button class="pri" data-close>Entendi</button>
@@ -324,7 +325,7 @@ const mapOf=s=>s&&s.map?s.map:['N','V','B','C','P','D'];
 function ensureMap(s){if(setMap(mapOf(s),s&&s.flip,s&&s.longe)&&typeof drawStatic==='function'&&document.getElementById('map'))drawStatic()}
 setMap(mapFor(3));
 const COLORS = [['Vermelho','#e5383b'],['Azul','#2f6fed'],['Amarelo','#f2bd0f'],['Verde','#2bb34a'],['Roxo','#9445d9'],['Laranja','#f77f00'],['Rosa','#ff5fa8'],['Ciano','#12b8c4']];
-const DUR = {curta:{label:'Curta',pct:{3:.55,4:.5,5:.46,6:.43},min:35},media:{label:'Média',pct:{3:.65,4:.6,5:.56,6:.52},min:50},longa:{label:'Longa',pct:{3:1,4:1,5:1,6:1},min:80}};
+const DUR = {curta:{label:'Curta',pct:{2:.6,3:.55,4:.5,5:.46,6:.43},min:35},media:{label:'Média',pct:{2:.7,3:.65,4:.6,5:.56,6:.52},min:50},longa:{label:'Longa',pct:{2:1,3:1,4:1,5:1,6:1},min:80}};
 const totalFor=n=>TR.filter(r=>mapFor(n).includes(r[2])).length;
 const targetFor=(k,n,tot)=>Math.ceil((tot||totalFor(n))*DUR[k].pct[n]);
 const ISZ={};TR.forEach(r=>ISZ[r[2]]=(ISZ[r[2]]||0)+1);
@@ -381,6 +382,7 @@ function newGame(list,dur){
   const s={v:3,players:pl,T:S,cur:0,phase:'reinforce',pool:0,placed:[],conq:false,round:1,turn:1,dur,target:targetFor(dur,n,IDS.length),map:ACT.slice(),flip:{...FLIP},longe:LONG_E.map(e=>e.slice()),battle:null,occupy:null,log:[],winner:null,seq:0,bid:0,outN:0,moved:null,ev:[],evN:0,aim:null};
   pl.forEach((p,i)=>{const mine=IDS.filter(id=>S[id].o===i);let extra=startTroops(n,IDS.length)-mine.length;while(extra-->0)S[mine[rnd(mine.length)]].t++});
   s.pool=reinf(s,0);
+  if(n===2){s.pool=3;logp(s,0,pl[0].name+' começa com só 3 tropas de reforço, para compensar sair na frente.')}
   logp(s,-1,'Ordem sorteada: '+pl.map(p=>p.name).join(', ')+'.');
   return s;
 }
@@ -890,7 +892,7 @@ function openSetup(prev){
 function chipRow(el,items,sel,fn){el.innerHTML=items.map(([v,l])=>`<button class="${v==sel?'sel':''}" data-v="${v}">${l}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
 function swatchRow(el,sel,used,fn){el.innerHTML=COLORS.map(([n,c])=>`<button class="sw ${c===sel?'sel':''} ${used.includes(c)&&c!==sel?'used':''}" style="background:${c}" data-c="${c}" aria-label="${n}"></button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.c))}
 function renderSetup(){
-  chipRow($('sCount'),[[3,'3'],[4,'4'],[5,'5'],[6,'6']],setup.n,v=>{setup.n=+v;renderSetup()});
+  chipRow($('sCount'),[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']],setup.n,v=>{setup.n=+v;renderSetup()});
   chipRow($('sDur'),Object.entries(DUR).map(([k,d])=>[k,d.label]),setup.dur,v=>{setup.dur=v;renderSetup()});
   $('sDurHint').textContent=durHint(setup.dur,setup.n);
   const rows=setup.rows.slice(0,setup.n);
@@ -986,8 +988,8 @@ function renderLobby(){
   $('lPlayers').innerHTML=lobby.players.map((p,i)=>`<div class="plrow"><i class="dot" style="background:${p.color}"></i>${esc(p.name||'Você')}${i===0?' <small>(você)</small>':conns.has(p.pid)?'':' <small>(desconectado)</small>'}${i?`<button class="sm ghost" data-kick="${i}">Tirar</button>`:''}</div>`).join('');
   $('lPlayers').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const p=lobby.players[+b.dataset.kick];const c=conns.get(p.pid);if(c)hostSend(c,{t:'err',msg:'Você foi tirado da sala.',kick:true});lobby.players.splice(+b.dataset.kick,1);hostSave();renderLobby();hostLobbyBroadcast()});
   chipRow($('lDur'),Object.entries(DUR).map(([k,d])=>[k,d.label]),lobby.dur,v=>{lobby.dur=v;hostSave();renderLobby();hostLobbyBroadcast()});
-  $('lDurHint').textContent=durHint(lobby.dur,Math.max(3,lobby.players.length));
-  const n=lobby.players.length;$('lGo').disabled=n<3;$('lGo').textContent=n<3?'Começar (mín. 3)':'Começar com '+n;
+  $('lDurHint').textContent=durHint(lobby.dur,Math.max(2,lobby.players.length));
+  const n=lobby.players.length;$('lGo').disabled=n<2;$('lGo').textContent=n<2?'Começar (mín. 2)':'Começar com '+n;
 }
 $('lName').oninput=e=>{lobby.players[0].name=e.target.value.slice(0,14);me.name=lobby.players[0].name;LS.set(K_ME,me);hostSave();$('lPlayers').firstElementChild&&renderLobbyNamesOnly();hostLobbyBroadcast()};
 function renderLobbyNamesOnly(){const r=$('lPlayers').firstElementChild;if(r)r.childNodes[1].textContent=lobby.players[0].name||'Você'}
@@ -995,7 +997,7 @@ $('lCopy').onclick=()=>{const u=location.href.split('#')[0];try{navigator.clipbo
 $('lBack').onclick=()=>confirmBox('Fechar a sala?','Quem entrou vai ser desconectado.','Fechar',leaveToHome,true);
 $('lGo').onclick=()=>{
   const list=lobby.players.map((p,i)=>({pid:p.pid,name:(p.name||'').trim()||'Jogador '+(i+1),color:p.color}));
-  if(list.length<3)return;
+  if(list.length<2)return;
   S=newGame(list,lobby.dur);myIdx=S.players.findIndex(p=>p.pid===me.pid);ui={sel:null,atk:null,move:null,cover:null,lastBid:0};
   hostSave();hostBroadcastState();startGameScreen();
 };
@@ -1057,7 +1059,7 @@ function clOnData(d){
 function showWait(L){
   show('wait');$('wCode').textContent=cl.code;$('wStatus').textContent='Esperando quem criou a sala começar…';
   $('wPlayers').innerHTML=L.players.map(p=>`<div class="plrow"><i class="dot" style="background:${p.color}"></i>${esc(p.name)}${p.pid===me.pid?' <small>(você)</small>':''}</div>`).join('');
-  $('wDur').textContent='Duração: '+DUR[L.dur].label+'. '+durHint(L.dur,Math.max(3,L.players.length));
+  $('wDur').textContent='Duração: '+DUR[L.dur].label+'. '+durHint(L.dur,Math.max(2,L.players.length));
   const mine=L.players.find(p=>p.pid===me.pid);if(mine&&mine.color!==me.color){me.color=mine.color;LS.set(K_ME,me)}
 }
 let joinColor=null;
