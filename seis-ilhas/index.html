@@ -256,7 +256,7 @@ td.n,th.n{text-align:right}
   <ol>
     <li><b>Reforço:</b> no começo da vez você ganha tropas (seus territórios ÷ 3, mínimo 3) e mais o bônus de cada ilha inteira que for sua. Toque nos seus territórios para colocar.</li>
     <li><b>Ataque:</b> toque num território seu com 2 ou mais tropas e depois num vizinho inimigo (ligado por estrada ou rota de barco). Ataca com até 3 dados, quem defende rola até 2. Os maiores dados se comparam: o maior vence e empate é da defesa. Quem perde cada par tira 1 tropa. Zerou a defesa, o território é seu e você leva tropas para lá.</li>
-    <li><b>Mover:</b> uma vez por vez, leve tropas entre territórios seus ligados. Depois a vez passa.</li>
+    <li><b>Mover:</b> uma vez por vez, leve tropas entre territórios seus ligados. Depois a vez passa. Se foi para o mover sem querer, toque em <b>Voltar aos ataques</b>.</li>
   </ol>
   <p><b>Mapa:</b> sorteado a cada partida e cresce com o número de jogadores (uns 30 territórios com 2, 36 com 3, até 55 com 6). Arraste para andar, use dois dedos ou os botões + e − para o zoom.</p>
   <p><b>Rotas longas</b> (pontilhado amarelo pela borda do mapa) ligam as pontas distantes: os dois territórios são vizinhos.</p>
@@ -325,7 +325,7 @@ const mapOf=s=>s&&s.map?s.map:['N','V','B','C','P','D'];
 function ensureMap(s){if(setMap(mapOf(s),s&&s.flip,s&&s.longe)&&typeof drawStatic==='function'&&document.getElementById('map'))drawStatic()}
 setMap(mapFor(3));
 const COLORS = [['Vermelho','#e5383b'],['Azul','#2f6fed'],['Amarelo','#f2bd0f'],['Verde','#2bb34a'],['Roxo','#9445d9'],['Laranja','#f77f00'],['Rosa','#ff5fa8'],['Ciano','#12b8c4']];
-const DUR = {curta:{label:'Curta',pct:{2:.6,3:.55,4:.5,5:.46,6:.43},min:35},media:{label:'Média',pct:{2:.7,3:.65,4:.6,5:.56,6:.52},min:50},longa:{label:'Longa',pct:{2:1,3:1,4:1,5:1,6:1},min:80}};
+const DUR = {curta:{label:'Curta',pct:{2:.73,3:.55,4:.5,5:.46,6:.43},min:35},media:{label:'Média',pct:{2:.83,3:.65,4:.6,5:.56,6:.52},min:50},longa:{label:'Longa',pct:{2:1,3:1,4:1,5:1,6:1},min:80}};
 const totalFor=n=>TR.filter(r=>mapFor(n).includes(r[2])).length;
 const targetFor=(k,n,tot)=>Math.ceil((tot||totalFor(n))*DUR[k].pct[n]);
 const ISZ={};TR.forEach(r=>ISZ[r[2]]=(ISZ[r[2]]||0)+1);
@@ -465,6 +465,9 @@ function apply(s,a,actor){
       const o=s.occupy;if(!o)return 'Nada para mover';
       const n=Math.floor(+a.n||0);if(n<o.min||n>o.max)return 'Quantidade inválida';
       X(o.from).t-=n;X(o.to).t=n;s.occupy=null;ev(s,{k:'mv',from:o.from,to:o.to,n,p:P});break;}
+    case 'backToAttack':{ // voltar do mover para os ataques (só antes de mover)
+      if(s.phase!=='move')return 'Agora não';
+      s.phase='attack';s.aim=null;break;}
     case 'endAttack':{
       if(s.phase!=='attack'||s.occupy)return 'Termine a conquista primeiro';
       s.phase='move';s.battle=null;s.aim=null;break;}
@@ -507,9 +510,10 @@ const me=LS.get(K_ME)||{pid:'p'+Math.random().toString(36).slice(2,10),name:'',c
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));}
-function ov(id,on){$(id).classList.toggle('on',on)}
+let lastOvClose=-1e9;
+function ov(id,on){const e=$(id);if(!on&&e.classList.contains('on'))lastOvClose=performance.now();e.classList.toggle('on',on)}
 let toastT;function toast(m,ms=2600){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
-document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!['ovOcc','ovWin'].includes(o.id)){o.classList.remove('on');if(o.id==='ovAtk')ui.atk=null;if(o.id==='ovMove')ui.move=null;render()}}));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!['ovOcc','ovWin'].includes(o.id)){lastOvClose=performance.now();o.classList.remove('on');if(o.id==='ovAtk')ui.atk=null;if(o.id==='ovMove')ui.move=null;render()}}));
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.remove('on'));
 function confirmBox(title,txt,yes,fn,bad){$('confBody').innerHTML=`<h2>${esc(title)}</h2><p style="margin:0">${esc(txt)}</p><div class="row"><button class="ghost" id="cfNo">Cancelar</button><button class="${bad?'bad':'pri'}" id="cfYes">${esc(yes)}</button></div>`;ov('ovConfirm',true);$('cfNo').onclick=()=>ov('ovConfirm',false);$('cfYes').onclick=()=>{ov('ovConfirm',false);fn()}}
 
@@ -643,20 +647,21 @@ function renderPanel(){
     btns+=`<button class="pri" id="bEndR" ${S.pool?'disabled':''}>Atacar</button>`;
   }else if(S.phase==='attack'){
     hint=ui.sel?`Atacando de <b style="color:#fff">${esc(T[ui.sel].name)}</b>: toque num vizinho inimigo (anel girando).`:'Toque num território seu com 2+ tropas e depois num vizinho inimigo.';
-    btns='<button class="pri" id="bEndA">Terminar ataques</button>';
+    btns='<button class="ghost" id="bEndA">Terminar ataques e ir para mover</button>';
   }else if(S.phase==='move'){
     hint=ui.sel?`Mover de <b style="color:#fff">${esc(T[ui.sel].name)}</b>: toque no destino (anel girando).`:'Uma vez: leve tropas entre territórios seus ligados, ou encerre.';
-    btns='<button class="pri" id="bEndT">Encerrar vez</button>';
+    btns='<button class="ghost" id="bBackA">Voltar aos ataques</button><button class="pri" id="bEndT">Encerrar vez</button>';
   }
   $('ptitle').innerHTML=title;$('phint').innerHTML=hint;$('pbtns').innerHTML=btns;
   const L=S.log[S.log.length-1];$('ticker').textContent=L?L.txt:'';
-  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
+  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=()=>{if(['bEndA','bEndT','bBackA'].includes(id)&&performance.now()-lastOvClose<600)return;fn()}}; // ignora o toque que vazou de uma janela que acabou de fechar
   on('bUndo',()=>dispatch({type:'undo'}));
   on('bAll',()=>dispatch({type:'place',id:ui.sel,n:S.pool}));
   on('bTrade',()=>dispatch({type:'trade'}));
   on('bEndR',()=>{ui.sel=null;dispatch({type:'endReinforce'})});
   on('bEndA',()=>{ui.sel=null;dispatch({type:'endAttack'})});
   on('bEndT',()=>{ui.sel=null;dispatch({type:'endTurn'})});
+  on('bBackA',()=>{ui.sel=null;ui.move=null;dispatch({type:'backToAttack'})});
   on('bWin',()=>{ui.winSeen=null;renderWin(true)});
   on('bSkip',()=>confirmBox('Pular a vez?','Use se '+p.name+' saiu ou o celular dele desligou. As tropas que faltam são colocadas ao acaso.','Pular',()=>dispatch({type:'skip'}),true));
 }
