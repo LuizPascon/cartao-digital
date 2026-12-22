@@ -259,6 +259,7 @@ td.n,th.n{text-align:right}
     <li><b>Mover:</b> uma vez por vez, leve tropas entre territórios seus ligados. Depois a vez passa.</li>
   </ol>
   <p><b>Mapa:</b> sorteado a cada partida e cresce com o número de jogadores (uns 36 territórios com 3, até 55 com 6). Arraste para andar, use dois dedos ou os botões + e − para o zoom.</p>
+  <p><b>Rotas longas</b> (pontilhado amarelo pela borda do mapa) ligam as pontas distantes: os dois territórios são vizinhos.</p>
   <p><b>Fortes</b> (ícone de torre) dão +1 no maior dado de quem defende.</p>
   <p><b>Estandartes:</b> conquistou pelo menos um território na vez, ganha 1. Três estandartes valem +5 tropas no reforço. Quem elimina alguém fica com os estandartes dele.</p>
   <button class="pri" data-close>Entendi</button>
@@ -307,18 +308,20 @@ const T = {}; TR.forEach(([id,name,isl,x,y,f])=>T[id]={id,name,isl,x:SX(x),y:SY(
 let IDS=[],ADJ={},ACT=[],MAPKEY='',MAP_H=826;
 let FLIP={x:false,y:false},MINU=64,MAXU=826;
 function posOf(rx,ry){const yu=SY(ry);return {x:FLIP.x?600-SX(rx):SX(rx),y:FLIP.y?(MAXU-yu)+64:(yu-MINU)+64}}
-function setMap(keys,flip){
-  flip=flip||{x:false,y:false};
-  const k=keys.join('')+(flip.x?'x':'')+(flip.y?'y':'');if(k===MAPKEY)return false;MAPKEY=k;ACT=keys.slice();FLIP={x:!!flip.x,y:!!flip.y};
+let LONG_E=[];
+function setMap(keys,flip,extra){
+  flip=flip||{x:false,y:false};extra=Array.isArray(extra)?extra.filter(e=>Array.isArray(e)&&T[e[0]]&&T[e[1]]):[];
+  const k=keys.join('')+(flip.x?'x':'')+(flip.y?'y':'')+extra.map(e=>e.join('-')).join(',');if(k===MAPKEY)return false;MAPKEY=k;ACT=keys.slice();FLIP={x:!!flip.x,y:!!flip.y};
   const rows=TR.filter(r=>ACT.includes(r[2]));MINU=Math.min(...rows.map(r=>SY(r[4])));MAXU=Math.max(...rows.map(r=>SY(r[4])));
   rows.forEach(([id,,,rx,ry])=>{const q=posOf(rx,ry);T[id].x=q.x;T[id].y=q.y});
   IDS=rows.map(r=>r[0]);ADJ={};IDS.forEach(i=>ADJ[i]=[]);
   [...LAND_E,...SEA_E].forEach(([a,b])=>{if(ADJ[a]&&ADJ[b]){ADJ[a].push(b);ADJ[b].push(a)}});
+  LONG_E=extra.filter(([a,b])=>ADJ[a]&&ADJ[b]&&!ADJ[a].includes(b));LONG_E.forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)});
   MAP_H=Math.max(826,Math.max(...IDS.map(i=>T[i].y))+60);
   return true;
 }
 const mapOf=s=>s&&s.map?s.map:['N','V','B','C','P','D'];
-function ensureMap(s){if(setMap(mapOf(s),s&&s.flip)&&typeof drawStatic==='function'&&document.getElementById('map'))drawStatic()}
+function ensureMap(s){if(setMap(mapOf(s),s&&s.flip,s&&s.longe)&&typeof drawStatic==='function'&&document.getElementById('map'))drawStatic()}
 setMap(mapFor(3));
 const COLORS = [['Vermelho','#e5383b'],['Azul','#2f6fed'],['Amarelo','#f2bd0f'],['Verde','#2bb34a'],['Roxo','#9445d9'],['Laranja','#f77f00'],['Rosa','#ff5fa8'],['Ciano','#12b8c4']];
 const DUR = {curta:{label:'Curta',pct:{3:.55,4:.5,5:.46,6:.43},min:35},media:{label:'Média',pct:{3:.65,4:.6,5:.56,6:.52},min:50},longa:{label:'Longa',pct:{3:1,4:1,5:1,6:1},min:80}};
@@ -333,9 +336,29 @@ function mapOptions(n){ // conjuntos de ilhas ligadas com o tamanho certo para n
   for(let m=1;m<(1<<K.length);m++){const ks=K.filter((k,i)=>m&(1<<i));const tot=ks.reduce((a,k)=>a+ISZ[k],0);if(Math.abs(tot-want)>1)continue;
     const seen=new Set([ks[0]]),q=[ks[0]];while(q.length){const c=q.shift();for(const x of IADJ[c])if(ks.includes(x)&&!seen.has(x)){seen.add(x);q.push(x)}}
     if(seen.size===ks.length)out.push(ks)}
-  return MAP_OPTS[n]=out.length?out:[mapFor(n)];
+  if(!out.length)return MAP_OPTS[n]=[mapFor(n)];
+  // prefere mapas compactos: a maior distância entre dois territórios não pode passar muito da menor possível
+  const sc=out.map(ks=>{setMap(ks);return mapDiam()}),mn=Math.min(...sc);
+  const keep=out.filter((ks,i)=>sc[i]<=mn+1);MAPKEY='';
+  return MAP_OPTS[n]=keep;
 }
-function randomMap(n){const o=mapOptions(n);return {keys:o[rnd(o.length)],flip:{x:Math.random()<.5,y:Math.random()<.5}}}
+function allDist(){const D={};for(const a of IDS){const d={[a]:0},q=[a];while(q.length){const c=q.shift();for(const x of ADJ[c])if(d[x]==null){d[x]=d[c]+1;q.push(x)}}D[a]=d}return D}
+function mapDiam(){const D=allDist();let m=0;for(const a of IDS)for(const b of IDS)if((D[a][b]??99)>m)m=D[a][b]??99;return m}
+function longRoutes(){ // rotas longas pelas bordas ligam as pontas mais distantes do mapa
+  const out=[];
+  for(const side of ['L','R']){
+    const D=allDist(),cand=IDS.filter(i=>side==='L'?T[i].x<220:T[i].x>380);
+    let best=null,bv=-1;
+    for(const a of cand)for(const b of cand){if(a>=b||T[a].isl===T[b].isl||ADJ[a].includes(b))continue;const d=D[a][b]??0;const v=d*1000+Math.abs(T[a].y-T[b].y);if(v>bv){bv=v;best=[a,b]}}
+    if(best&&(D[best[0]][best[1]]??0)>=6){out.push(best);ADJ[best[0]].push(best[1]);ADJ[best[1]].push(best[0])}
+  }
+  return out;
+}
+function randomMap(n){
+  const o=mapOptions(n),keys=o[rnd(o.length)],flip={x:Math.random()<.5,y:Math.random()<.5};
+  setMap(keys,flip);const extra=longRoutes();MAPKEY='';
+  return {keys,flip,extra};
+}
 const durHint=(k,n)=>{const tot=totalFor(n),t=targetFor(k,n);return 'Mapa sorteado a cada partida, com uns '+tot+' territórios para '+n+' jogadores. '+(t>=tot?'Vence quem dominar o mapa todo. Uma hora ou mais.':'Vence quem dominar uns '+t+'. Uns '+DUR[k].min+' minutos.')};
 const startTroops=(n,tot)=>Math.round(tot/n*2.3);
 
@@ -353,9 +376,9 @@ function ev(s,o){s.evN=(s.evN||0)+1;o.id=s.evN;s.ev=(s.ev||[]).concat(o).slice(-
 
 function newGame(list,dur){
   const pl = shuffle(list).map(x=>({name:x.name,color:x.color,pid:x.pid||null,alive:true,stars:0,out:0}));
-  const n=pl.length,rm=randomMap(n);setMap(rm.keys,rm.flip);const ids=shuffle(IDS), S={};
+  const n=pl.length,rm=randomMap(n);setMap(rm.keys,rm.flip,rm.extra);const ids=shuffle(IDS), S={};
   ids.forEach((id,k)=>S[id]={o:k%n,t:1});
-  const s={v:3,players:pl,T:S,cur:0,phase:'reinforce',pool:0,placed:[],conq:false,round:1,turn:1,dur,target:targetFor(dur,n,IDS.length),map:ACT.slice(),flip:{...FLIP},battle:null,occupy:null,log:[],winner:null,seq:0,bid:0,outN:0,moved:null,ev:[],evN:0,aim:null};
+  const s={v:3,players:pl,T:S,cur:0,phase:'reinforce',pool:0,placed:[],conq:false,round:1,turn:1,dur,target:targetFor(dur,n,IDS.length),map:ACT.slice(),flip:{...FLIP},longe:LONG_E.map(e=>e.slice()),battle:null,occupy:null,log:[],winner:null,seq:0,bid:0,outN:0,moved:null,ev:[],evN:0,aim:null};
   pl.forEach((p,i)=>{const mine=IDS.filter(id=>S[id].o===i);let extra=startTroops(n,IDS.length)-mine.length;while(extra-->0)S[mine[rnd(mine.length)]].t++});
   s.pool=reinf(s,0);
   logp(s,-1,'Ordem sorteada: '+pl.map(p=>p.name).join(', ')+'.');
@@ -506,6 +529,7 @@ function drawStatic(){
   <pattern id="wv" width="60" height="40" patternUnits="userSpaceOnUse"><path d="M4 22q8-7 16 0t16 0" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2.5"/></pattern>
   <g id="tower"><path d="M-9 8V-4h3v-4h3v4h2v-4h3v4h2v-4h3v4h-0V8z" fill="#2a1d12" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g></defs>
   <rect x="-900" y="-900" width="2400" height="${MAP_H+1800}" fill="#0b4a68"/><rect x="-900" y="-900" width="2400" height="${MAP_H+1800}" fill="url(#wv)"/>`;
+  h+='<g fill="none">'+LONG_E.map(([a,b])=>{const A=T[a],B=T[b],side=(A.x+B.x)/2<300?-1:1,cx=side<0?-70:670,cy=(A.y+B.y)/2;return `<path d="M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}" stroke="#ffe08a" stroke-opacity=".8" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round"/>`}).join('')+'</g>';
   h+='<g>'+SEA_E.filter(([a,b])=>ADJ[a]&&ADJ[b]).map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="#d9f2ff" stroke-opacity=".55" stroke-width="3.5" stroke-dasharray="7 8" stroke-linecap="round"/>`).join('')+'</g>';
   const blob=(k,r,w,col)=>IDS.filter(i=>T[i].isl===k).map(i=>`<circle cx="${T[i].x}" cy="${T[i].y}" r="${r}" fill="${col}"/>`).join('')+LAND_E.filter(([a])=>T[a].isl===k).map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`).join('');
   h+=ACT.map(k=>blob(k,50,84,ISL[k].shore)).join('');
@@ -818,7 +842,7 @@ function shareAim(){
 }
 function render(){
   if(!S)return;
-  if(setMap(mapOf(S),S.flip)){drawStatic();fitStart()}
+  if(setMap(mapOf(S),S.flip,S.longe)){drawStatic();fitStart()}
   drawNodes();drawAim();playEvents();renderTop();renderPanel();renderAtk();renderOcc();renderMove();renderCover();renderWin();shareAimSoon();
   if($('ovScore').classList.contains('on'))renderScore();
 }
