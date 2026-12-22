@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Seis Ilhas</title>
-<meta name="claude:search" content="Seis Ilhas é um jogo de estratégia de conquista de território para 3 a 6 jogadores, num arquipélago ilustrado com seis ilhas e trinta territórios. Cada jogador reforça, ataca com dados e move tropas para dominar o mapa. Dá para jogar num celular só, passando de mão em mão, ou cada um no seu celular numa sala com código. Parecido com jogos de tabuleiro de guerra e dominação.">
+<meta name="claude:search" content="Seis Ilhas é um jogo de estratégia de conquista de território para 3 a 6 jogadores, num arquipélago ilustrado que cresce com o número de jogadores, de 36 a 55 territórios. Cada jogador reforça, ataca com dados e move tropas para dominar o mapa. Dá para jogar num celular só, passando de mão em mão, ou cada um no seu celular numa sala com código. Parecido com jogos de tabuleiro de guerra e dominação.">
 <meta name="theme-color" content="#0a4560">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +59,10 @@ h1,h2,h3{margin:0;line-height:1.05}
 .dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
 #menuBtn{min-width:46px;padding:0;font-size:22px}
 #mapbox{flex:1;position:relative;overflow:hidden}
-#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+#zoom button{min-height:42px;min-width:42px;padding:0;border-radius:50%;background:rgba(4,30,46,.85);border:2px solid var(--line);font-size:20px}
+#zoom button.txt{font-size:12px;border-radius:14px}
 .node{cursor:pointer}
 .node text{pointer-events:none}
 .ring{fill:none;stroke-width:5}
@@ -232,7 +235,7 @@ td.n,th.n{text-align:right}
 <!-- GAME -->
 <section id="game" class="screen">
   <div id="topbar"><div id="plist"></div><button id="menuBtn" aria-label="Menu">☰</button></div>
-  <div id="mapbox"><svg id="map" viewBox="0 0 600 826" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa das Seis Ilhas"></svg><div id="netdot" class="netdot"></div><div id="feed"></div><div id="bcard"></div></div>
+  <div id="mapbox"><svg id="map" viewBox="0 0 600 826" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa das Seis Ilhas"></svg><div id="netdot" class="netdot"></div><div id="feed"></div><div id="bcard"></div><div id="zoom"><button id="zIn" aria-label="Aproximar">+</button><button id="zOut" aria-label="Afastar">−</button><button id="zAll" class="txt" aria-label="Ver o mapa todo">Tudo</button></div></div>
   <div id="panel">
     <div id="ptitle"></div>
     <div id="phint"></div>
@@ -255,6 +258,7 @@ td.n,th.n{text-align:right}
     <li><b>Ataque:</b> toque num território seu com 2 ou mais tropas e depois num vizinho inimigo (ligado por estrada ou rota de barco). Ataca com até 3 dados, quem defende rola até 2. Os maiores dados se comparam: o maior vence e empate é da defesa. Quem perde cada par tira 1 tropa. Zerou a defesa, o território é seu e você leva tropas para lá.</li>
     <li><b>Mover:</b> uma vez por vez, leve tropas entre territórios seus ligados. Depois a vez passa.</li>
   </ol>
+  <p><b>Mapa:</b> cresce com o número de jogadores (36 territórios com 3, até 55 com 6). Arraste para andar, use dois dedos ou os botões + e − para o zoom.</p>
   <p><b>Fortes</b> (ícone de torre) dão +1 no maior dado de quem defende.</p>
   <p><b>Estandartes:</b> conquistou pelo menos um território na vez, ganha 1. Três estandartes valem +5 tropas no reforço. Quem elimina alguém fica com os estandartes dele.</p>
   <button class="pri" data-close>Entendi</button>
@@ -274,27 +278,49 @@ const ISL = {
   B:{name:'Mata Antiga',bonus:3,land:'#5d9a52',shore:'#346030',lx:60,ly:345},
   C:{name:'Campos Dourados',bonus:5,land:'#e2c56c',shore:'#a98a36',lx:308,ly:858},
   P:{name:'Brejo das Névoas',bonus:2,land:'#7f8c5a',shore:'#4d5734',lx:40,ly:1262},
-  D:{name:'Dunas de Sal',bonus:3,land:'#f0d9a2',shore:'#c2a15e',lx:983,ly:1317}
+  D:{name:'Dunas de Sal',bonus:3,land:'#f0d9a2',shore:'#c2a15e',lx:983,ly:1317},
+  K:{name:'Costa dos Ventos',bonus:3,land:'#b9d8cf',shore:'#6f9c90',lx:40,ly:1660,min:3},
+  R:{name:'Rochedos Negros',bonus:2,land:'#6a6e76',shore:'#33363c',lx:983,ly:1840,min:4},
+  G:{name:'Recifes de Coral',bonus:3,land:'#f4a99a',shore:'#c56b5c',lx:40,ly:2010,min:4},
+  E:{name:'Enseada Verde',bonus:2,land:'#b5d96a',shore:'#7a9a35',lx:983,ly:2330,min:5},
+  L:{name:'Lagos de Cristal',bonus:2,land:'#b9c6f0',shore:'#6f7fb8',lx:40,ly:2470,min:6}
 };
+const ISL_ORDER=Object.keys(ISL);
+const mapFor=n=>ISL_ORDER.filter(k=>(ISL[k].min||0)<=n);
 const TR = [
  ['n1','Pico Branco','N',200,130],['n2','Fiorde Azul','N',380,90],['n3','Cume do Lobo','N',560,140,1],['n4','Vale Gelado','N',300,270],['n5','Porto Frio','N',480,290],
  ['v1','Cratera Rubra','V',800,220],['v2','Rio de Lava','V',900,360],['v3','Forja Antiga','V',760,400,1],['v4','Cinzas','V',860,520],
  ['b1','Carvalho Velho','B',110,430,1],['b2','Clareira','B',250,470],['b3','Toca da Raposa','B',90,590],['b4','Cachoeira','B',230,630],['b5','Trilha Verde','B',140,740],
  ['c1','Moinho','C',430,460],['c2','Celeiro','C',580,470],['c3','Encruzilhada','C',510,590,1],['c4','Feira Grande','C',400,700],['c5','Campo de Trigo','C',610,690],['c6','Ponte de Pedra','C',520,790],
  ['p1','Lagoa Turva','P',130,960],['p2','Raízes','P',300,975],['p3','Ilha dos Sapos','P',120,1120],['p4','Névoa Funda','P',290,1140,1],
- ['d1','Oásis','D',540,990],['d2','Duna Alta','D',720,950],['d3','Salinas','D',890,990],['d4','Templo de Areia','D',620,1130,1],['d5','Caravana','D',820,1120],['d6','Farol do Sul','D',720,1260]
+ ['d1','Oásis','D',540,990],['d2','Duna Alta','D',720,950],['d3','Salinas','D',890,990],['d4','Templo de Areia','D',620,1130,1],['d5','Caravana','D',820,1120],['d6','Farol do Sul','D',720,1260],
+ ['k1','Penhasco','K',150,1380],['k2','Baía das Gaivotas','K',330,1360],['k3','Vila do Vento','K',500,1420,1],['k4','Mirante','K',220,1530],['k5','Praia Longa','K',400,1560],['k6','Cais','K',580,1580],
+ ['r1','Pedra Partida','R',880,1420],['r2','Gruta Escura','R',780,1560,1],['r3','Ninho de Águia','R',920,1600],['r4','Abismo','R',840,1740],
+ ['g1','Coral Rosa','G',130,1720],['g2','Lagoa Azul','G',310,1730],['g3','Concha Grande','G',200,1880,1],['g4','Arrecife','G',380,1890],['g5','Ilhota','G',560,1800],
+ ['e1','Mangue','E',700,1930],['e2','Rio Doce','E',900,1960],['e3','Cabana','E',620,2080],['e4','Palmeiras','E',800,2100,1],['e5','Recanto','E',700,2240],
+ ['l1','Cristal','L',130,2080],['l2','Lago Fundo','L',320,2070],['l3','Gêiser','L',220,2230,1],['l4','Pedra da Lua','L',420,2220],['l5','Fonte Clara','L',330,2380]
 ];
-const LAND_E = 'n1-n2 n2-n3 n1-n4 n2-n4 n2-n5 n3-n5 n4-n5 v1-v2 v1-v3 v2-v3 v2-v4 v3-v4 b1-b2 b1-b3 b2-b3 b2-b4 b3-b4 b3-b5 b4-b5 c1-c2 c1-c3 c2-c3 c3-c4 c3-c5 c1-c4 c2-c5 c4-c6 c5-c6 c3-c6 p1-p2 p1-p3 p2-p4 p3-p4 p1-p4 d1-d2 d2-d3 d1-d4 d2-d4 d2-d5 d3-d5 d4-d5 d4-d6 d5-d6'.split(' ').map(s=>s.split('-'));
-const SEA_E = 'n4-b1 n5-c1 n3-v1 b2-c1 b4-c4 v3-c2 v4-c5 v4-d3 b5-p1 c4-p2 c6-d1 p4-d4'.split(' ').map(s=>s.split('-'));
+const LAND_E = 'n1-n2 n2-n3 n1-n4 n2-n4 n2-n5 n3-n5 n4-n5 v1-v2 v1-v3 v2-v3 v2-v4 v3-v4 b1-b2 b1-b3 b2-b3 b2-b4 b3-b4 b3-b5 b4-b5 c1-c2 c1-c3 c2-c3 c3-c4 c3-c5 c1-c4 c2-c5 c4-c6 c5-c6 c3-c6 p1-p2 p1-p3 p2-p4 p3-p4 p1-p4 d1-d2 d2-d3 d1-d4 d2-d4 d2-d5 d3-d5 d4-d5 d4-d6 d5-d6 k1-k2 k2-k3 k1-k4 k2-k4 k2-k5 k3-k5 k4-k5 k5-k6 k3-k6 r1-r2 r1-r3 r2-r3 r2-r4 r3-r4 g1-g2 g1-g3 g2-g3 g2-g4 g3-g4 g2-g5 g4-g5 e1-e2 e1-e3 e1-e4 e2-e4 e3-e4 e3-e5 e4-e5 l1-l2 l1-l3 l2-l3 l2-l4 l3-l4 l3-l5 l4-l5'.split(' ').map(s=>s.split('-'));
+const SEA_E = 'n4-b1 n5-c1 n3-v1 b2-c1 b4-c4 v3-c2 v4-c5 v4-d3 b5-p1 c4-p2 c6-d1 p4-d4 p3-k1 p4-k2 d6-k3 d6-r1 k6-r2 k4-g1 k6-g5 g5-r4 g5-e1 r4-e2 g3-l1 l4-e3'.split(' ').map(s=>s.split('-'));
 const SX = x=>x*0.6, SY = y=>y*0.6+10;
 const T = {}; TR.forEach(([id,name,isl,x,y,f])=>T[id]={id,name,isl,x:SX(x),y:SY(y),fort:!!f});
-const IDS = TR.map(r=>r[0]);
-const ADJ = {}; IDS.forEach(i=>ADJ[i]=[]);
-[...LAND_E,...SEA_E].forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)});
+let IDS=[],ADJ={},ACT=[],MAPKEY='',MAP_H=826;
+function setMap(keys){
+  const k=keys.join('');if(k===MAPKEY)return false;MAPKEY=k;ACT=keys.slice();
+  IDS=TR.filter(r=>ACT.includes(r[2])).map(r=>r[0]);ADJ={};IDS.forEach(i=>ADJ[i]=[]);
+  [...LAND_E,...SEA_E].forEach(([a,b])=>{if(ADJ[a]&&ADJ[b]){ADJ[a].push(b);ADJ[b].push(a)}});
+  MAP_H=Math.max(826,Math.max(...IDS.map(i=>T[i].y))+60);
+  return true;
+}
+const mapOf=s=>s&&s.map?s.map:['N','V','B','C','P','D'];
+function ensureMap(s){if(setMap(mapOf(s))&&typeof drawStatic==='function'&&document.getElementById('map'))drawStatic()}
+setMap(mapFor(3));
 const COLORS = [['Vermelho','#e5383b'],['Azul','#2f6fed'],['Amarelo','#f2bd0f'],['Verde','#2bb34a'],['Roxo','#9445d9'],['Laranja','#f77f00'],['Rosa','#ff5fa8'],['Ciano','#12b8c4']];
-const DUR = {curta:{label:'Curta',t:{3:19,4:17,5:16,6:15},min:30},media:{label:'Média',t:{3:22,4:20,5:19,6:18},min:45},longa:{label:'Longa',t:{3:30,4:30,5:30,6:30},min:70}};
-const durHint=(k,n)=>DUR[k].t[n]>=30?'Vence quem dominar o mapa todo. Uma hora ou mais.':'Vence quem dominar '+DUR[k].t[n]+' dos 30 territórios. Uns '+DUR[k].min+' minutos.';
-const START_TROOPS = {3:24,4:21,5:18,6:16};
+const DUR = {curta:{label:'Curta',pct:{3:.55,4:.5,5:.46,6:.43},min:35},media:{label:'Média',pct:{3:.65,4:.6,5:.56,6:.52},min:50},longa:{label:'Longa',pct:{3:1,4:1,5:1,6:1},min:80}};
+const totalFor=n=>TR.filter(r=>mapFor(n).includes(r[2])).length;
+const targetFor=(k,n)=>Math.ceil(totalFor(n)*DUR[k].pct[n]);
+const durHint=(k,n)=>{const tot=totalFor(n),t=targetFor(k,n);return 'Mapa de '+tot+' territórios para '+n+' jogadores. '+(t>=tot?'Vence quem dominar o mapa todo. Uma hora ou mais.':'Vence quem dominar '+t+'. Uns '+DUR[k].min+' minutos.')};
+const startTroops=(n,tot)=>Math.round(tot/n*2.3);
 
 /* ================= REGRAS (puras) ================= */
 const rnd = n=>Math.floor(Math.random()*n);
@@ -302,7 +328,7 @@ const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[
 const d6 = ()=>1+rnd(6);
 function countT(s,p){let c=0;for(const i of IDS)if(s.T[i].o===p)c++;return c}
 function troopsOf(s,p){let c=0;for(const i of IDS)if(s.T[i].o===p)c+=s.T[i].t;return c}
-function islandsOf(s,p){return Object.keys(ISL).filter(k=>IDS.every(i=>T[i].isl!==k||s.T[i].o===p))}
+function islandsOf(s,p){return ACT.filter(k=>IDS.every(i=>T[i].isl!==k||s.T[i].o===p))}
 function reinf(s,p){return Math.max(3,Math.floor(countT(s,p)/3))+islandsOf(s,p).reduce((a,k)=>a+ISL[k].bonus,0)}
 function reach(s,from){const p=s.T[from].o,seen=new Set([from]),q=[from];while(q.length){const c=q.shift();for(const n of ADJ[c])if(!seen.has(n)&&s.T[n].o===p){seen.add(n);q.push(n)}}seen.delete(from);return seen}
 function logp(s,p,txt){s.log.push({p,txt});if(s.log.length>40)s.log.shift()}
@@ -310,10 +336,10 @@ function ev(s,o){s.evN=(s.evN||0)+1;o.id=s.evN;s.ev=(s.ev||[]).concat(o).slice(-
 
 function newGame(list,dur){
   const pl = shuffle(list).map(x=>({name:x.name,color:x.color,pid:x.pid||null,alive:true,stars:0,out:0}));
-  const n=pl.length, ids=shuffle(IDS), S={};
+  const n=pl.length;setMap(mapFor(n));const ids=shuffle(IDS), S={};
   ids.forEach((id,k)=>S[id]={o:k%n,t:1});
-  const s={v:3,players:pl,T:S,cur:0,phase:'reinforce',pool:0,placed:[],conq:false,round:1,turn:1,dur,target:DUR[dur].t[n],battle:null,occupy:null,log:[],winner:null,seq:0,bid:0,outN:0,moved:null,ev:[],evN:0,aim:null};
-  pl.forEach((p,i)=>{const mine=IDS.filter(id=>S[id].o===i);let extra=START_TROOPS[n]-mine.length;while(extra-->0)S[mine[rnd(mine.length)]].t++});
+  const s={v:3,players:pl,T:S,cur:0,phase:'reinforce',pool:0,placed:[],conq:false,round:1,turn:1,dur,target:targetFor(dur,n),map:ACT.slice(),battle:null,occupy:null,log:[],winner:null,seq:0,bid:0,outN:0,moved:null,ev:[],evN:0,aim:null};
+  pl.forEach((p,i)=>{const mine=IDS.filter(id=>S[id].o===i);let extra=startTroops(n,IDS.length)-mine.length;while(extra-->0)S[mine[rnd(mine.length)]].t++});
   s.pool=reinf(s,0);
   logp(s,-1,'Ordem sorteada: '+pl.map(p=>p.name).join(', ')+'.');
   return s;
@@ -333,6 +359,7 @@ function checkWin(s){
   if(alive.length===1||countT(s,s.cur)>=s.target){s.winner=s.cur;s.phase='end';s.aim=null;ev(s,{k:'win',p:s.cur});logp(s,s.cur,s.players[s.cur].name+' venceu!')}
 }
 function apply(s,a,actor){
+  ensureMap(s);
   if(!a||typeof a!=='object')return 'Ação inválida';
   if(s.winner!=null)return 'A partida acabou';
   if(a.type==='skip'){ // forçar fim de vez (anfitrião)
@@ -453,15 +480,16 @@ function drawStatic(){
   let h=`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f6286"/><stop offset="1" stop-color="#073a55"/></linearGradient>
   <pattern id="wv" width="60" height="40" patternUnits="userSpaceOnUse"><path d="M4 22q8-7 16 0t16 0" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2.5"/></pattern>
   <g id="tower"><path d="M-9 8V-4h3v-4h3v4h2v-4h3v4h2v-4h3v4h-0V8z" fill="#2a1d12" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g></defs>
-  <rect width="600" height="826" fill="url(#sea)"/><rect width="600" height="826" fill="url(#wv)"/>`;
-  h+='<g>'+SEA_E.map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="#d9f2ff" stroke-opacity=".55" stroke-width="3.5" stroke-dasharray="7 8" stroke-linecap="round"/>`).join('')+'</g>';
+  <rect x="-900" y="-900" width="2400" height="${MAP_H+1800}" fill="#0b4a68"/><rect x="-900" y="-900" width="2400" height="${MAP_H+1800}" fill="url(#wv)"/>`;
+  h+='<g>'+SEA_E.filter(([a,b])=>ADJ[a]&&ADJ[b]).map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="#d9f2ff" stroke-opacity=".55" stroke-width="3.5" stroke-dasharray="7 8" stroke-linecap="round"/>`).join('')+'</g>';
   const blob=(k,r,w,col)=>IDS.filter(i=>T[i].isl===k).map(i=>`<circle cx="${T[i].x}" cy="${T[i].y}" r="${r}" fill="${col}"/>`).join('')+LAND_E.filter(([a])=>T[a].isl===k).map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`).join('');
-  h+=Object.keys(ISL).map(k=>blob(k,50,84,ISL[k].shore)).join('');
-  h+=Object.keys(ISL).map(k=>blob(k,43,70,ISL[k].land)).join('');
-  h+='<g>'+LAND_E.map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="${ISL[T[a].isl].shore}" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>`).join('')+'</g>';
-  h+='<g font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="17" paint-order="stroke" stroke="#06324a" stroke-width="5" stroke-linejoin="round" fill="#fff">'+Object.keys(ISL).map(k=>{const I=ISL[k],x=SX(I.lx),y=SY(I.ly),anc=x<120?'start':x>480?'end':'middle';return `<text x="${x}" y="${y}" text-anchor="${anc}">${I.name} <tspan fill="#ffcf3f">+${I.bonus}</tspan></text>`}).join('')+'</g>';
+  h+=ACT.map(k=>blob(k,50,84,ISL[k].shore)).join('');
+  h+=ACT.map(k=>blob(k,43,70,ISL[k].land)).join('');
+  h+='<g>'+LAND_E.filter(([a])=>ADJ[a]).map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="${ISL[T[a].isl].shore}" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>`).join('')+'</g>';
+  h+='<g font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="17" paint-order="stroke" stroke="#06324a" stroke-width="5" stroke-linejoin="round" fill="#fff">'+ACT.map(k=>{const I=ISL[k],x=SX(I.lx),y=SY(I.ly),anc=x<120?'start':x>480?'end':'middle';return `<text x="${x}" y="${y}" text-anchor="${anc}">${I.name} <tspan fill="#ffcf3f">+${I.bonus}</tspan></text>`}).join('')+'</g>';
   h+='<g id="nodes"></g><g id="aim" style="pointer-events:none"></g><g id="fx" style="pointer-events:none"></g>';
   svg.innerHTML=h;
+  clampView();
 }
 function nodeState(){ // destaques para o jogador ativo
   const st={sel:null,tgt:new Set()};
@@ -478,7 +506,45 @@ function drawNodes(){
     const an=ui.anim&&ui.anim[id];let ac='',as='';if(an){const el=performance.now()-an.t0;if(el<an.d){ac=' '+an.c;as=` style="animation-delay:${-el|0}ms"`}}
     return `<g class="node" data-id="${id}" transform="translate(${t.x},${t.y})">${ring}<g class="nb${ac}"${as}><circle r="31" fill="${p.color}" stroke="#fff" stroke-width="3.5"/><circle r="31" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1" /><text y="9" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="27" fill="#fff" paint-order="stroke" stroke="rgba(0,0,0,.55)" stroke-width="4">${x.t}</text>${t.fort?'<use href="#tower" x="24" y="-24"/>':''}</g></g>`}).join('');
 }
-svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(!g)return;tapNode(g.dataset.id)});
+svg.addEventListener('click',e=>{if(dragged){dragged=false;return}const g=e.target.closest('.node');if(!g)return;tapNode(g.dataset.id)});
+/* ---- arrastar e zoom do mapa ---- */
+let view={x:0,y:0,w:600,h:826},dragged=false;
+function box(){const r=svg.getBoundingClientRect();return {L:r.left,T:r.top,W:r.width||390,H:r.height||520}}
+function clampView(){
+  const {W,H}=box(),ar=H/W,maxW=Math.max(600,MAP_H/ar),minW=Math.min(230,maxW);
+  view.w=Math.max(minW,Math.min(maxW,view.w));view.h=view.w*ar;
+  view.x=view.w>=600?(600-view.w)/2:Math.max(0,Math.min(600-view.w,view.x));
+  view.y=view.h>=MAP_H?(MAP_H-view.h)/2:Math.max(0,Math.min(MAP_H-view.h,view.y));
+  svg.setAttribute('viewBox',`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`);
+}
+function fitStart(){view.w=600;view.x=0;view.y=0;clampView()}
+function zoomAt(f,cx,cy){const b=box();if(cx==null){cx=b.L+b.W/2;cy=b.T+b.H/2}const mx=view.x+(cx-b.L)/b.W*view.w,my=view.y+(cy-b.T)/b.H*view.h;view.w*=f;clampView();view.x=mx-(cx-b.L)/b.W*view.w;view.y=my-(cy-b.T)/b.H*view.h;clampView()}
+let panAnim=null;
+function ensureVisible(ids){
+  ids=ids.filter(i=>T[i]);if(!ids.length||pts.size)return;
+  const m=45,out=ids.some(i=>T[i].x<view.x+m||T[i].x>view.x+view.w-m||T[i].y<view.y+m||T[i].y>view.y+view.h-m);if(!out)return;
+  const cx=ids.reduce((a,i)=>a+T[i].x,0)/ids.length,cy=ids.reduce((a,i)=>a+T[i].y,0)/ids.length;
+  const x0=view.x,y0=view.y,x1=cx-view.w/2,y1=cy-view.h/2,t0=performance.now();cancelAnimationFrame(panAnim);
+  const step=now=>{const q=Math.min(1,(now-t0)/450),e=1-Math.pow(1-q,3);view.x=x0+(x1-x0)*e;view.y=y0+(y1-y0)*e;clampView();if(q<1)panAnim=requestAnimationFrame(step)};
+  panAnim=requestAnimationFrame(step);
+}
+const pts=new Map();let drag=null;
+const pdist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function startDrag(){const v=[...pts.values()];if(v.length>=2){drag={pinch:true,d:pdist(v[0],v[1])||1,w:view.w,cx:(v[0].x+v[1].x)/2,cy:(v[0].y+v[1].y)/2,vx:view.x,vy:view.y,vh:view.h}}else if(v.length===1){drag={x:v[0].x,y:v[0].y,vx:view.x,vy:view.y,moved:false}}else drag=null}
+svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(panAnim);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)dragged=false;else dragged=true;startDrag()});
+addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId)||!drag)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const b=box();
+  if(drag.pinch&&pts.size>=2){const v=[...pts.values()],d=pdist(v[0],v[1])||1,nw=drag.w*drag.d/d;
+    const mx=drag.vx+(drag.cx-b.L)/b.W*drag.w,my=drag.vy+(drag.cy-b.T)/b.H*drag.vh;view.w=nw;clampView();
+    const cx=(v[0].x+v[1].x)/2,cy=(v[0].y+v[1].y)/2;view.x=mx-(cx-b.L)/b.W*view.w;view.y=my-(cy-b.T)/b.H*view.h;clampView();return}
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<9)return;drag.moved=true;dragged=true;
+  const k=view.w/b.W;view.x=drag.vx-dx*k;view.y=drag.vy-dy*k;clampView();
+});
+const endPt=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);startDrag();if(!pts.size)setTimeout(()=>{dragged=false},0)};
+addEventListener('pointerup',endPt);addEventListener('pointercancel',endPt);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
+$('zIn').onclick=()=>zoomAt(1/1.35);$('zOut').onclick=()=>zoomAt(1.35);$('zAll').onclick=()=>{view.w=1e6;clampView()};
+try{new ResizeObserver(()=>clampView()).observe(svg)}catch(e){}
 
 /* ================= JOGO: INTERFACE ================= */
 function canAct(){if(!S||S.winner!=null)return false;if(mode==='local')return true;return myIdx===S.cur}
@@ -605,8 +671,8 @@ function scoreTable(){
   return `<table><thead><tr><th>Jogador</th><th class="n">Terr.</th><th class="n">Tropas</th><th class="n">★</th></tr></thead><tbody>${rankRows().map(r=>`<tr><td><i class="dot" style="background:${r.p.color}"></i> ${esc(r.p.name)}${r.p.alive?'':' <small class="muted">(fora)</small>'}</td><td class="n">${r.t}</td><td class="n">${r.tr}</td><td class="n">${r.p.stars}</td></tr>`).join('')}</tbody></table>`;
 }
 function renderScore(){
-  $('scoreBody').innerHTML=`<h2>Placar</h2><p class="muted" style="margin:0">Meta: ${S.target} territórios. Rodada ${S.round}.</p>${scoreTable()}
-  <h3>Ilhas e bônus</h3><table><tbody>${Object.keys(ISL).map(k=>{const ids=IDS.filter(i=>T[i].isl===k),own=ids.every(i=>S.T[i].o===S.T[ids[0]].o)?S.players[S.T[ids[0]].o]:null;return `<tr><td>${ISL[k].name}</td><td class="n">${ids.length} terr.</td><td class="n">+${ISL[k].bonus}</td><td>${own?`<i class="dot" style="background:${own.color}"></i> ${esc(own.name)}`:'<span class="muted">dividida</span>'}</td></tr>`}).join('')}</tbody></table>
+  $('scoreBody').innerHTML=`<h2>Placar</h2><p class="muted" style="margin:0">Meta: ${S.target} de ${IDS.length} territórios. Rodada ${S.round}.</p>${scoreTable()}
+  <h3>Ilhas e bônus</h3><table><tbody>${ACT.map(k=>{const ids=IDS.filter(i=>T[i].isl===k),own=ids.every(i=>S.T[i].o===S.T[ids[0]].o)?S.players[S.T[ids[0]].o]:null;return `<tr><td>${ISL[k].name}</td><td class="n">${ids.length} terr.</td><td class="n">+${ISL[k].bonus}</td><td>${own?`<i class="dot" style="background:${own.color}"></i> ${esc(own.name)}`:'<span class="muted">dividida</span>'}</td></tr>`}).join('')}</tbody></table>
   <h3>Últimos lances</h3><div class="muted" style="font-size:14px">${S.log.slice(-8).reverse().map(l=>esc(l.txt)).join('<br>')}</div>
   <button class="pri" data-close2>Fechar</button>`;
   $('scoreBody').querySelector('[data-close2]').onclick=()=>ov('ovScore',false);
@@ -667,6 +733,7 @@ function fx(e){
   if(e.k==='place'){if(!T[e.id])return;floatTxt(e.id,(e.n>0?'+':'')+e.n,e.n>0?col:'#ff8a7a');nodeAnim(e.id,'bump',400);return}
   if(e.k==='atk'){
     const watcher=!isMine(e.p); // quem está só olhando
+    if(watcher)ensureVisible([e.from,e.to]);
     travel(e.from,e.to,col,'',360);
     nodeAnim(e.from,'bump',400);
     if(e.al)floatTxt(e.from,'−'+e.al,'#ff8a7a',360);
@@ -679,7 +746,7 @@ function fx(e){
     if(watcher)battleCard(e);
     return;
   }
-  if(e.k==='mv'){travel(e.from,e.to,col,String(e.n),650,()=>{nodeAnim(e.to,'bump',400);drawNodes()});if(!isMine(e.p))feed(pname(e.p)+' levou '+e.n+' para '+T[e.to].name,col);return}
+  if(e.k==='mv'){if(!isMine(e.p))ensureVisible([e.from,e.to]);travel(e.from,e.to,col,String(e.n),650,()=>{nodeAnim(e.to,'bump',400);drawNodes()});if(!isMine(e.p))feed(pname(e.p)+' levou '+e.n+' para '+T[e.to].name,col);return}
   if(e.k==='turn'){if(mode==='local')return;if(e.p===myIdx){feed('Sua vez! Você recebe '+S.pool+' tropas',col,true,3500);try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(x){}}else feed('Vez de '+pname(e.p),col);return}
   if(e.k==='win'){IDS.filter(i=>S.T[i].o===e.p).forEach((i,n)=>wave(i,col,n*60));return}
 }
@@ -696,6 +763,7 @@ function drawAim(){
   const g=$('aim');if(!g)return;const a=S&&S.winner==null?S.aim:null;
   if(!a||!a.from||!T[a.from]){g.innerHTML='';return}
   const col=pcol(S.cur),A=T[a.from];
+  const ak=a.from+'>'+(a.to||'');if(ak!==ui.aimSeen){ui.aimSeen=ak;if(!canAct())ensureVisible(a.to?[a.from,a.to]:[a.from])}
   let h=`<g transform="translate(${A.x},${A.y})"><circle class="aimring" r="40" fill="none" stroke="${col}" stroke-width="6"/></g>`;
   if(a.to&&T[a.to]){
     const B=T[a.to],dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
@@ -724,6 +792,7 @@ function shareAim(){
 }
 function render(){
   if(!S)return;
+  if(setMap(mapOf(S))){drawStatic();fitStart()}
   drawNodes();drawAim();playEvents();renderTop();renderPanel();renderAtk();renderOcc();renderMove();renderCover();renderWin();shareAimSoon();
   if($('ovScore').classList.contains('on'))renderScore();
 }
@@ -749,7 +818,7 @@ function dispatch(a){
   if(mode==='client'){clSend({t:'act',pid:me.pid,a});}
 }
 function saveLocal(){LS.set(K_LOCAL,S);try{window.claude?.hot?.snapshot?.(()=>({local:S}))}catch(e){}}
-function startGameScreen(){show('game');render();keepAwake()}
+function startGameScreen(){show('game');ensureMap(S);drawStatic();fitStart();render();keepAwake()}
 
 /* ================= TELA INICIAL / CONFIG LOCAL ================= */
 function refreshHome(){
@@ -966,7 +1035,7 @@ if(!netOK()){const w=$('hNetWarn');w.hidden=false;w.textContent=INSIDE_CLAUDE||t
 refreshHome();
 const boot=d=>{if(d&&d.local&&!LS.get(K_LOCAL))LS.set(K_LOCAL,d.local);refreshHome()};
 try{window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{})}catch(e){}
-window.__seis={get S(){return S},apply,newGame,reach,reinf,ADJ,T,IDS,dispatch,get mode(){return mode},get ui(){return ui}};
+window.__seis={get S(){return S},apply,newGame,reach,reinf,get ADJ(){return ADJ},T,get IDS(){return IDS},get view(){return view},dispatch,get mode(){return mode},get ui(){return ui}};
 }
 </script>
 </body>
