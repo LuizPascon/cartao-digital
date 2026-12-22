@@ -93,6 +93,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 #panel{background:var(--panel);border-top:3px solid var(--pc,#fff);padding:8px 10px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
 #ptitle{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;line-height:1.1}
 #ptitle .tag{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+#evline{font-size:14px;font-weight:700;color:#ffe08a;line-height:1.2;display:none}#evline.on{display:block}
 #phint{font-size:15px;color:var(--muted);line-height:1.25;min-height:19px}
 #pbtns{display:flex;gap:8px;flex-wrap:wrap}
 #pbtns button{flex:1 1 30%}
@@ -238,6 +239,7 @@ td.n,th.n{text-align:right}
   <div id="mapbox"><svg id="map" viewBox="0 0 600 826" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa das Seis Ilhas"></svg><div id="netdot" class="netdot"></div><div id="feed"></div><div id="bcard"></div><div id="zoom"><button id="zIn" aria-label="Aproximar">+</button><button id="zOut" aria-label="Afastar">−</button><button id="zAll" class="txt" aria-label="Ver o mapa todo">Tudo</button></div></div>
   <div id="panel">
     <div id="ptitle"></div>
+    <div id="evline"></div>
     <div id="phint"></div>
     <div id="pbtns"></div>
     <div id="ticker"></div>
@@ -261,6 +263,8 @@ td.n,th.n{text-align:right}
   <p><b>Mapa:</b> sorteado a cada partida e cresce com o número de jogadores (uns 30 territórios com 2, 36 com 3, até 55 com 6). Arraste para andar, use dois dedos ou os botões + e − para o zoom.</p>
   <p><b>Rotas longas</b> (pontilhado amarelo pela borda do mapa) ligam as pontas distantes: os dois territórios são vizinhos.</p>
   <p><b>Com 2 jogadores</b>, quem começa recebe só 3 tropas no primeiro reforço, para compensar sair na frente.</p>
+  <p><b>Eventos:</b> a partir da rodada 2, cada rodada sorteia um evento para todos, como Tempestade (fecha uma rota, em vermelho no mapa), Maré boa (+1 no ataque de uma ilha para outra), Festival (+3 tropas para quem tem menos territórios), Muralhas (fortes dão +2), Colheita farta (+2 tropas para todos) e Ilha em festa (bônus da ilha em dobro).</p>
+  <p><b>Sequência:</b> conquistou 3 territórios na mesma vez, ganha +2 tropas no próximo reforço.</p>
   <p><b>Fortes</b> (ícone de torre) dão +1 no maior dado de quem defende.</p>
   <p><b>Estandartes:</b> conquistou pelo menos um território na vez, ganha 1. Três estandartes valem +5 tropas no reforço. Quem elimina alguém fica com os estandartes dele.</p>
   <button class="pri" data-close>Entendi</button>
@@ -371,7 +375,9 @@ function countT(s,p){let c=0;for(const i of IDS)if(s.T[i].o===p)c++;return c}
 function troopsOf(s,p){let c=0;for(const i of IDS)if(s.T[i].o===p)c+=s.T[i].t;return c}
 function islandsOf(s,p){return ACT.filter(k=>IDS.every(i=>T[i].isl!==k||s.T[i].o===p))}
 function reinf(s,p){return Math.max(3,Math.floor(countT(s,p)/3))+islandsOf(s,p).reduce((a,k)=>a+ISL[k].bonus,0)}
-function reach(s,from){const p=s.T[from].o,seen=new Set([from]),q=[from];while(q.length){const c=q.shift();for(const n of ADJ[c])if(!seen.has(n)&&s.T[n].o===p){seen.add(n);q.push(n)}}seen.delete(from);return seen}
+function closed(s,a,b){const e=s&&s.event;return !!(e&&e.k==='storm'&&e.edge&&((e.edge[0]===a&&e.edge[1]===b)||(e.edge[0]===b&&e.edge[1]===a)))}
+function nb(s,a){return (ADJ[a]||[]).filter(b=>!closed(s,a,b))}
+function reach(s,from){const p=s.T[from].o,seen=new Set([from]),q=[from];while(q.length){const c=q.shift();for(const n of nb(s,c))if(!seen.has(n)&&s.T[n].o===p){seen.add(n);q.push(n)}}seen.delete(from);return seen}
 function logp(s,p,txt){s.log.push({p,txt});if(s.log.length>40)s.log.shift()}
 function ev(s,o){s.evN=(s.evN||0)+1;o.id=s.evN;s.ev=(s.ev||[]).concat(o).slice(-16)}
 
@@ -389,13 +395,41 @@ function newGame(list,dur){
 function nextTurn(s){
   const me=s.players[s.cur];
   if(s.conq){me.stars++;logp(s,s.cur,me.name+' ganhou 1 estandarte.')}
-  let n=s.cur;
+  let n=s.cur;const r0=s.round;
   do{n=(n+1)%s.players.length;if(n===0)s.round++}while(!s.players[n].alive);
-  s.cur=n;s.turn++;s.phase='reinforce';s.placed=[];s.conq=false;s.battle=null;s.occupy=null;s.moved=null;s.aim=null;
-  s.pool=reinf(s,n);ev(s,{k:'turn',p:n});
-  const p=s.players[n];
+  s.cur=n;s.turn++;s.phase='reinforce';s.placed=[];s.conq=false;s.conqN=0;s.battle=null;s.occupy=null;s.moved=null;s.aim=null;
+  if(s.round!==r0)drawEvent(s);
+  const p=s.players[n],eb=evBonus(s,n);
+  s.pool=reinf(s,n)+eb.n;s.poolNote=eb.why.slice();
+  if(p.streak){s.pool+=p.streak;s.poolNote.push('+'+p.streak+' da sequência');p.streak=0}
+  ev(s,{k:'turn',p:n});
   if(p.stars>=5){p.stars-=3;s.pool+=5;logp(s,n,p.name+' trocou 3 estandartes por +5 tropas.')}
 }
+/* ---- eventos de rodada ---- */
+const EVENTS={
+  storm:{name:'Tempestade',txt:e=>'A rota '+T[e.edge[0]].name+' – '+T[e.edge[1]].name+' está fechada nesta rodada.'},
+  tide:{name:'Maré boa',txt:()=>'Ataques de uma ilha para outra ganham +1 no maior dado nesta rodada.'},
+  festival:{name:'Festival',txt:(e,s)=>e.who.map(i=>s.players[i].name).join(' e ')+' recebe'+(e.who.length>1?'m':'')+' +3 tropas no reforço desta rodada.'},
+  walls:{name:'Muralhas',txt:()=>'Os fortes dão +2 no maior dado da defesa nesta rodada.'},
+  harvest:{name:'Colheita farta',txt:()=>'Todo mundo recebe +2 tropas no reforço desta rodada.'},
+  gold:{name:'Ilha em festa',txt:e=>'Quem dominar '+ISL[e.isl].name+' inteira recebe o bônus dela em dobro nesta rodada.'}
+};
+function drawEvent(s){
+  const alive=s.players.map((p,i)=>i).filter(i=>s.players[i].alive);
+  const routes=[...SEA_E,...(s.longe||[])].filter(([a,b])=>ADJ[a]&&ADJ[b]&&ADJ[a].includes(b));
+  const opts=['tide','festival','walls','harvest','gold'];if(routes.length)opts.push('storm','storm');
+  const prev=s.event&&s.event.k;let k;do{k=opts[rnd(opts.length)]}while(k===prev&&opts.length>1);
+  const e={k,round:s.round};
+  if(k==='storm')e.edge=routes[rnd(routes.length)].slice();
+  if(k==='festival'){const c=alive.map(i=>countT(s,i)),m=Math.min(...c);e.who=alive.filter((i,j)=>c[j]===m);}
+  if(k==='gold')e.isl=ACT[rnd(ACT.length)];
+  s.event=e;logp(s,-1,'Evento: '+EVENTS[k].name+'. '+EVENTS[k].txt(e,s));ev(s,{k:'event'});
+}
+function evBonus(s,p){const e=s.event,o={n:0,why:[]};if(!e)return o;
+  if(e.k==='harvest'){o.n+=2;o.why.push('+2 da Colheita')}
+  if(e.k==='festival'&&e.who&&e.who.includes(p)){o.n+=3;o.why.push('+3 do Festival')}
+  if(e.k==='gold'&&islandsOf(s,p).includes(e.isl)){o.n+=ISL[e.isl].bonus;o.why.push('+'+ISL[e.isl].bonus+' da Ilha em festa')}
+  return o}
 function checkWin(s){
   const alive=s.players.filter(p=>p.alive);
   if(alive.length===1||countT(s,s.cur)>=s.target){s.winner=s.cur;s.phase='end';s.aim=null;ev(s,{k:'win',p:s.cur});logp(s,s.cur,s.players[s.cur].name+' venceu!')}
@@ -437,19 +471,22 @@ function apply(s,a,actor){
       const {from,to}=a;
       if(!own(from)||!IDS.includes(to)||X(to).o===P)return 'Ataque inválido';
       if(!ADJ[from].includes(to))return 'Esses territórios não são vizinhos';
+      if(closed(s,from,to))return 'A tempestade fechou essa rota nesta rodada';
       if(X(from).t<2)return 'Precisa de 2 ou mais tropas para atacar';
       const def=X(to).o;let al=0,dl=0,rolls=0,ar=[],dr=[],an=0;
       do{
         an=Math.min(3,X(from).t-1);const dn=Math.min(2,X(to).t);
         ar=Array.from({length:an},d6).sort((x,y)=>y-x);dr=Array.from({length:dn},d6).sort((x,y)=>y-x);
-        if(T[to].fort)dr[0]+=1;
+        if(T[to].fort)dr[0]+=(s.event&&s.event.k==='walls')?2:1;
+        if(s.event&&s.event.k==='tide'&&T[from].isl!==T[to].isl)ar[0]+=1;
         for(let k=0;k<Math.min(an,dn);k++){if(ar[k]>dr[k]){X(to).t--;dl++}else{X(from).t--;al++}}
         rolls++;
       }while(a.blitz&&X(to).t>0&&X(from).t>1);
       s.bid++;
-      const b={id:s.bid,from,to,att:P,def,ar,dr,al,dl,rolls,fort:T[to].fort,blitz:!!a.blitz,win:false};
+      const b={id:s.bid,from,to,att:P,def,ar,dr,al,dl,rolls,fort:T[to].fort,blitz:!!a.blitz,win:false,tide:!!(s.event&&s.event.k==='tide'&&T[from].isl!==T[to].isl)};
       if(X(to).t===0){
-        b.win=true;s.conq=true;X(to).o=P;
+        b.win=true;s.conq=true;X(to).o=P;s.conqN=(s.conqN||0)+1;
+        if(s.conqN===3){me.streak=2;logp(s,P,me.name+' conquistou 3 na vez: +2 tropas no próximo reforço.');ev(s,{k:'streak',p:P})}
         const dp=s.players[def];
         logp(s,P,me.name+' conquistou '+T[to].name+' de '+dp.name+'.');
         if(countT(s,def)===0){dp.alive=false;s.outN++;dp.out=s.outN;me.stars+=dp.stars;dp.stars=0;logp(s,def,dp.name+' foi eliminado por '+me.name+'!');b.elim=def}
@@ -459,7 +496,7 @@ function apply(s,a,actor){
         if(s.winner!=null){X(to).t=s.occupy.max;X(from).t-=s.occupy.max;s.occupy=null}
       }
       s.battle=b;s.aim=b.win?null:{k:'attack',from,to};
-      ev(s,{k:'atk',from,to,p:P,def,ar:b.ar,dr:b.dr,al,dl,rolls,win:b.win,elim:b.elim,fort:b.fort,at:X(from).t,dt:X(to).t});
+      ev(s,{k:'atk',from,to,p:P,def,ar:b.ar,dr:b.dr,al,dl,rolls,win:b.win,elim:b.elim,fort:b.fort,tide:b.tide,at:X(from).t,dt:X(to).t});
       break;}
     case 'occupy':{
       const o=s.occupy;if(!o)return 'Nada para mover';
@@ -486,7 +523,7 @@ function apply(s,a,actor){
       if(!a.from){s.aim=null;break}
       if(!own(a.from))return 'Inválido';
       let to=IDS.includes(a.to)?a.to:null;
-      if(to&&s.phase==='attack'&&(!ADJ[a.from].includes(to)||X(to).o===P))to=null;
+      if(to&&s.phase==='attack'&&(!nb(s,a.from).includes(to)||X(to).o===P))to=null;
       if(to&&s.phase==='move'&&!reach(s,a.from).has(to))to=null;
       s.aim={k:s.phase,from:a.from,to};break;}
     case 'endTurn':{
@@ -542,14 +579,14 @@ function drawStatic(){
   h+=ACT.map(k=>blob(k,43,70,ISL[k].land)).join('');
   h+='<g>'+LAND_E.filter(([a])=>ADJ[a]).map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="${ISL[T[a].isl].shore}" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>`).join('')+'</g>';
   h+='<g font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="17" paint-order="stroke" stroke="#06324a" stroke-width="5" stroke-linejoin="round" fill="#fff">'+ACT.map(k=>{const I=ISL[k],L=labelPos(k);return `<text x="${L.x}" y="${L.y}" text-anchor="${L.anc}">${I.name} <tspan fill="#ffcf3f">+${I.bonus}</tspan></text>`}).join('')+'</g>';
-  h+='<g id="nodes"></g><g id="aim" style="pointer-events:none"></g><g id="fx" style="pointer-events:none"></g>';
+  h+='<g id="evl" style="pointer-events:none"></g><g id="nodes"></g><g id="aim" style="pointer-events:none"></g><g id="fx" style="pointer-events:none"></g>';
   svg.innerHTML=h;
   clampView();
 }
 function nodeState(){ // destaques para o jogador ativo
   const st={sel:null,tgt:new Set()};
   if(!S||!canAct())return st;
-  if(S.phase==='attack'&&ui.sel&&S.T[ui.sel].o===S.cur){st.sel=ui.sel;ADJ[ui.sel].forEach(n=>{if(S.T[n].o!==S.cur&&S.T[ui.sel].t>1)st.tgt.add(n)})}
+  if(S.phase==='attack'&&ui.sel&&S.T[ui.sel].o===S.cur){st.sel=ui.sel;nb(S,ui.sel).forEach(n=>{if(S.T[n].o!==S.cur&&S.T[ui.sel].t>1)st.tgt.add(n)})}
   if(S.phase==='move'&&ui.sel&&S.T[ui.sel].o===S.cur){st.sel=ui.sel;if(S.T[ui.sel].t>1)reach(S,ui.sel).forEach(n=>st.tgt.add(n))}
   if(S.phase==='reinforce'&&ui.sel)st.sel=ui.sel;
   return st;
@@ -616,6 +653,7 @@ function tapNode(id){
   if(S.phase==='attack'){
     if(S.occupy)return;
     if(x.o===S.cur){if(x.t<2){toast('Precisa de 2 ou mais tropas para atacar daqui');ui.sel=null}else ui.sel=(ui.sel===id?null:id);render();return}
+    if(ui.sel&&closed(S,ui.sel,id)){toast('A tempestade fechou essa rota nesta rodada');return}
     if(ui.sel&&ADJ[ui.sel].includes(id)&&S.T[ui.sel].t>1){ui.atk={from:ui.sel,to:id};ui.lastBid=S.bid;render();return}
     toast(ui.sel?'Esse território não é vizinho do seu':'Primeiro toque num território seu');return;
   }
@@ -639,7 +677,7 @@ function renderPanel(){
     hint={reinforce:'Está posicionando as tropas de reforço.',attack:'Está atacando.',move:'Está movendo tropas.'}[S.phase]+' Toque num território para ver de quem é.';
     if(mode==='host')btns='<button class="sm ghost" id="bSkip">Pular a vez de '+esc(p.name)+'</button>';
   }else if(S.phase==='reinforce'){
-    hint=S.pool>0?`Toque nos seus territórios para colocar <b style="color:#fff">${S.pool}</b> tropa${S.pool>1?'s':''}.`:'Tudo posicionado. Hora de atacar!';
+    hint=S.pool>0?`Toque nos seus territórios para colocar <b style="color:#fff">${S.pool}</b> tropa${S.pool>1?'s':''}.`+(S.poolNote&&S.poolNote.length&&!S.placed.length?' Inclui '+esc(S.poolNote.join(', '))+'.':''):'Tudo posicionado. Hora de atacar!';
     const isl=islandsOf(S,S.cur);if(isl.length&&S.pool>0)hint+=' Bônus de ilha: '+isl.map(k=>ISL[k].name).join(', ')+'.';
     btns=`<button id="bUndo" ${S.placed.length?'':'disabled'}>Desfazer</button>`;
     if(ui.sel&&S.pool>0&&S.T[ui.sel].o===S.cur)btns+=`<button id="bAll">Todas em ${esc(T[ui.sel].name)}</button>`;
@@ -654,6 +692,7 @@ function renderPanel(){
   }
   $('ptitle').innerHTML=title;$('phint').innerHTML=hint;$('pbtns').innerHTML=btns;
   const L=S.log[S.log.length-1];$('ticker').textContent=L?L.txt:'';
+  const E=S.event,el=$('evline');if(E&&EVENTS[E.k]&&S.winner==null){el.textContent=EVENTS[E.k].name+': '+EVENTS[E.k].txt(E,S);el.classList.add('on')}else el.classList.remove('on');
   const on=(id,fn)=>{const b=$(id);if(b)b.onclick=()=>{if(['bEndA','bEndT','bBackA'].includes(id)&&performance.now()-lastOvClose<600)return;fn()}}; // ignora o toque que vazou de uma janela que acabou de fechar
   on('bUndo',()=>dispatch({type:'undo'}));
   on('bAll',()=>dispatch({type:'place',id:ui.sel,n:S.pool}));
@@ -752,11 +791,18 @@ function renderCover(){
   const key=S.turn;
   if(ui.cover===key){$('cover').classList.remove('on');return}
   const p=curP();$('cover').style.background=p.color;$('coverName').textContent=p.name;
-  $('coverSub').textContent='Rodada '+S.round+' · você recebe '+S.pool+' tropas'+(p.stars?' · ★'+p.stars:'');
+  $('coverSub').textContent='Rodada '+S.round+' · você recebe '+S.pool+' tropas'+(S.poolNote&&S.poolNote.length?' ('+S.poolNote.join(', ')+')':'')+(p.stars?' · ★'+p.stars:'')+(S.event&&EVENTS[S.event.k]?' · Evento: '+EVENTS[S.event.k].name:'');
   $('cover').classList.add('on');
 }
 $('coverGo').onclick=()=>{ui.cover=S.turn;$('cover').classList.remove('on')};
 /* ================= JOGADAS AO VIVO E ANIMAÇÕES ================= */
+function routeD(a,b){const A=T[a],B=T[b];if((S.longe||[]).some(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a))){const side=(A.x+B.x)/2<300?-1:1,cx=side<0?-70:670,cy=(A.y+B.y)/2;return {d:`M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}`,mx:(A.x+2*cx+B.x)/4,my:(A.y+2*cy+B.y)/4}}return {d:`M${A.x},${A.y} L${B.x},${B.y}`,mx:(A.x+B.x)/2,my:(A.y+B.y)/2}}
+function drawEvLayer(){
+  const g=$('evl');if(!g)return;const e=S&&S.event;let h='';
+  if(e&&e.k==='storm'&&e.edge&&T[e.edge[0]]&&T[e.edge[1]]&&ADJ[e.edge[0]]){const r=routeD(e.edge[0],e.edge[1]),mx=Math.max(14,Math.min(586,r.mx));h=`<path d="${r.d}" fill="none" stroke="#ff4d4d" stroke-width="7" stroke-dasharray="4 8" stroke-linecap="round" opacity=".95"/><g transform="translate(${mx},${r.my})"><circle r="15" fill="#3b0a0a" stroke="#ff4d4d" stroke-width="3"/><path d="M-6,-6L6,6M6,-6L-6,6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>`}
+  if(e&&e.k==='gold'&&ACT.includes(e.isl))h=IDS.filter(i=>T[i].isl===e.isl).map(i=>`<g transform="translate(${T[i].x},${T[i].y})"><circle class="aimring" r="44" fill="none" stroke="#ffcf3f" stroke-width="5" stroke-dasharray="6 6"/></g>`).join('');
+  g.innerHTML=h;
+}
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const NS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||$('fx')).appendChild(e);return e}
@@ -781,31 +827,52 @@ let bcardT;function battleCard(e){
   const dd=e.dr.map((v,i)=>`<div class="die def roll ${i<k&&e.ar[i]>v?'lose':''}" style="animation-delay:${i*90+120}ms">${v}</div>`).join('');
   b.innerHTML=`<div class="bt"><div><i class="dot" style="background:${pcol(e.p)}"></i> ${esc(pname(e.p))}<br><span class="muted">${esc(T[e.from].name)}</span></div><b>ataca</b><div><i class="dot" style="background:${pcol(e.def)}"></i> ${esc(pname(e.def))}<br><span class="muted">${esc(T[e.to].name)}${e.fort?' (forte)':''}</span></div></div>
   <div class="bt"><div class="dice">${ad}</div><span></span><div class="dice">${dd}</div></div>
-  <div class="br">${e.win?'<b style="color:#fff">Conquistou!</b>':(e.rolls>1?e.rolls+' rodadas: ':'')+'ataque perdeu '+e.al+', defesa perdeu '+e.dl}</div>`;
+  <div class="br">${e.tide?'<span style="color:#ffe08a">Maré boa: +1 no ataque. </span>':''}${e.win?'<b style="color:#fff">Conquistou!</b>':(e.rolls>1?e.rolls+' rodadas: ':'')+'ataque perdeu '+e.al+', defesa perdeu '+e.dl}</div>`;
   b.classList.add('on');clearTimeout(bcardT);bcardT=setTimeout(()=>b.classList.remove('on'),3600);
 }
 function isMine(p){return mode==='local'||p===myIdx}
+/* ---- sons (gerados no aparelho, sem arquivos) ---- */
+let AC=null,SOUND=LS.get('seisilhas-som')!==false;
+function actx(){if(!SOUND)return null;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+addEventListener('pointerdown',()=>{if(SOUND)actx()},{passive:true});
+function tone(f,t0,d,type,vol,f2){const a=actx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.18,t+.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t0,d,vol){const a=actx();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;s.buffer=b;g.gain.value=vol||.25;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t0)}
+const SFX={
+  dice(){for(let i=0;i<4;i++)noise(i*.07,.05,.3)},
+  hit(){tone(180,0,.18,'square',.08,90)},
+  conquer(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.22,'triangle',.16))},
+  elim(){[392,330,262,196].forEach((f,i)=>tone(f,i*.12,.3,'sawtooth',.08))},
+  turn(){tone(880,0,.18,'sine',.2);tone(1320,.16,.28,'sine',.18)},
+  event(){tone(110,0,.9,'triangle',.22,90);tone(220,0,.7,'sine',.1)},
+  streak(){[659,784,988,1319].forEach((f,i)=>tone(f,i*.06,.18,'square',.07))},
+  win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.3,'triangle',.18))},
+  place(){tone(660,0,.06,'sine',.07)},
+  move(){tone(330,0,.25,'sine',.1,520)}
+};
+function sfx(k,delay){if(!SOUND||!SFX[k])return;try{delay?setTimeout(()=>SFX[k](),delay):SFX[k]()}catch(e){}}
 function fx(e){
   const col=pcol(e.p);
-  if(e.k==='place'){if(!T[e.id])return;floatTxt(e.id,(e.n>0?'+':'')+e.n,e.n>0?col:'#ff8a7a');nodeAnim(e.id,'bump',400);return}
+  if(e.k==='place'){if(!T[e.id])return;sfx('place');floatTxt(e.id,(e.n>0?'+':'')+e.n,e.n>0?col:'#ff8a7a');nodeAnim(e.id,'bump',400);return}
   if(e.k==='atk'){
     const watcher=!isMine(e.p); // quem está só olhando
     if(watcher)ensureVisible([e.from,e.to]);
-    travel(e.from,e.to,col,'',360);
+    travel(e.from,e.to,col,'',360);sfx('dice');
     nodeAnim(e.from,'bump',400);
     if(e.al)floatTxt(e.from,'−'+e.al,'#ff8a7a',360);
-    if(e.win){nodeAnim(e.to,'pop',800,360);wave(e.to,col,360);
+    if(e.win){nodeAnim(e.to,'pop',800,360);wave(e.to,col,360);sfx(e.elim!=null?'elim':'conquer',360);
       if(e.elim!=null)feed(pname(e.p)+' eliminou '+pname(e.elim)+'!',col,true,4200);
       else feed(pname(e.p)+' conquistou '+T[e.to].name+'!',col,true);
       if(mode!=='local'&&e.def===myIdx){try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(x){}}
-    }else{nodeAnim(e.to,'shake',500,360);if(e.dl)floatTxt(e.to,'−'+e.dl,'#ff8a7a',360);
+    }else{nodeAnim(e.to,'shake',500,360);sfx('hit',360);if(e.dl)floatTxt(e.to,'−'+e.dl,'#ff8a7a',360);
       if(watcher)feed(pname(e.p)+' atacou '+T[e.to].name+(mode!=='local'&&e.def===myIdx?' (seu)':''),col)}
     if(watcher)battleCard(e);
     return;
   }
-  if(e.k==='mv'){if(!isMine(e.p))ensureVisible([e.from,e.to]);travel(e.from,e.to,col,String(e.n),650,()=>{if(!S)return;nodeAnim(e.to,'bump',400);drawNodes()});if(!isMine(e.p))feed(pname(e.p)+' levou '+e.n+' para '+T[e.to].name,col);return}
-  if(e.k==='turn'){if(mode==='local')return;if(e.p===myIdx){feed('Sua vez! Você recebe '+S.pool+' tropas',col,true,3500);try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(x){}}else feed('Vez de '+pname(e.p),col);return}
-  if(e.k==='win'){IDS.filter(i=>S.T[i].o===e.p).forEach((i,n)=>wave(i,col,n*60));return}
+  if(e.k==='mv'){sfx('move');if(!isMine(e.p))ensureVisible([e.from,e.to]);travel(e.from,e.to,col,String(e.n),650,()=>{if(!S)return;nodeAnim(e.to,'bump',400);drawNodes()});if(!isMine(e.p))feed(pname(e.p)+' levou '+e.n+' para '+T[e.to].name,col);return}
+  if(e.k==='turn'){if(mode==='local'){sfx('turn');return}if(e.p===myIdx){sfx('turn');feed('Sua vez! Você recebe '+S.pool+' tropas',col,true,3500);try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(x){}}else feed('Vez de '+pname(e.p),col);return}
+  if(e.k==='event'){const E=S.event;if(E&&EVENTS[E.k]){sfx('event');feed('Evento: '+EVENTS[E.k].name+'! '+EVENTS[E.k].txt(E,S),'#ffe08a',true,5200);if(E.k==='storm')ensureVisible(E.edge);if(E.k==='gold')ensureVisible(IDS.filter(i=>T[i].isl===E.isl))}return}
+  if(e.k==='streak'){sfx('streak',500);later(900,()=>feed(pname(e.p)+' fez sequência de 3! +2 tropas no próximo reforço',col,true,3500));return}
+  if(e.k==='win'){sfx('win');IDS.filter(i=>S.T[i].o===e.p).forEach((i,n)=>wave(i,col,n*60));return}
 }
 function playEvents(){
   if(!S||!S.ev)return;
@@ -850,7 +917,7 @@ function shareAim(){
 function render(){
   if(!S)return;
   if(setMap(mapOf(S),S.flip,S.longe)){drawStatic();fitStart()}
-  drawNodes();drawAim();playEvents();renderTop();renderPanel();renderAtk();renderOcc();renderMove();renderCover();renderWin();shareAimSoon();
+  drawEvLayer();drawNodes();drawAim();playEvents();renderTop();renderPanel();renderAtk();renderOcc();renderMove();renderCover();renderWin();shareAimSoon();
   if($('ovScore').classList.contains('on'))renderScore();
 }
 $('menuBtn').onclick=()=>{
@@ -859,11 +926,13 @@ $('menuBtn').onclick=()=>{
   if(mode==='client')h+='<p class="status">Sala '+esc(cl.code||'')+'</p>';
   h+=`<button class="ghost" id="mExit">${mode==='local'?'Sair (a partida fica salva)':mode==='host'?'Encerrar a sala':'Sair da sala'}</button>`;
   if(mode==='local')h+='<button class="bad" id="mNew">Apagar e começar outra</button>';
+  h+=`<button id="mSound">${SOUND?'Som: ligado':'Som: desligado'}</button>`;
   h+='<button class="pri" id="mClose">Voltar ao jogo</button>';
   $('menuBody').innerHTML=h;ov('ovMenu',true);
   $('mScore').onclick=()=>{ov('ovMenu',false);renderScore()};
   $('mHow').onclick=()=>{ov('ovMenu',false);ov('ovHow',true)};
   $('mClose').onclick=()=>ov('ovMenu',false);
+  $('mSound').onclick=()=>{SOUND=!SOUND;LS.set('seisilhas-som',SOUND);$('mSound').textContent=SOUND?'Som: ligado':'Som: desligado';if(SOUND){actx();sfx('turn')}};
   $('mExit').onclick=()=>{ov('ovMenu',false);if(mode==='host')confirmBox('Encerrar a sala?','A partida acaba para todos.','Encerrar',()=>{LS.del(K_HOST);leaveToHome()},true);else if(mode==='client')confirmBox('Sair da sala?','Você pode voltar depois pelo início.','Sair',leaveToHome);else leaveToHome()};
   if($('mNew'))$('mNew').onclick=()=>{ov('ovMenu',false);confirmBox('Apagar a partida?','A partida salva neste celular some.','Apagar',()=>{LS.del(K_LOCAL);S=null;openSetup()},true)};
 };
