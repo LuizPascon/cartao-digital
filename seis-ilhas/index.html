@@ -264,7 +264,7 @@ td.n,th.n{text-align:right}
   <p><b>Rotas longas</b> (pontilhado amarelo pela borda do mapa) ligam as pontas distantes: os dois territórios são vizinhos.</p>
   <p><b>Com 2 jogadores</b>, quem começa recebe só 3 tropas no primeiro reforço, para compensar sair na frente.</p>
   <p><b>Eventos:</b> a partir da rodada 2, cada rodada sorteia um evento para todos, como Tempestade (fecha uma rota, em vermelho no mapa), Maré boa (+1 no ataque de uma ilha para outra), Festival (+3 tropas para quem tem menos territórios), Muralhas (fortes dão +2), Colheita farta (+2 tropas para todos) e Ilha em festa (bônus da ilha em dobro).</p>
-  <p><b>Missão secreta:</b> cada um recebe uma missão escondida (no menu ☰). Quem cumprir na própria vez, a partir da rodada 2, vence na hora. No fim, todas são mostradas.</p>
+  <p><b>Missão secreta:</b> cada um recebe uma missão escondida (no menu ☰). Quem cumprir na própria vez, a partir da rodada 2, vence na hora. No fim, todas são mostradas. Se a sua missão é eliminar alguém e outra pessoa elimina antes, ela muda para dominar territórios e o jogo avisa só você.</p>
   <p><b>Poder especial:</b> cada um tem um poder para usar uma vez por partida, pelo botão roxo: Reforço surpresa (+4 tropas), Fúria (+1 em todos os dados de ataque na vez) ou Muralha (+1 na defesa de todos os seus territórios até a sua próxima vez).</p>
   <p><b>Sequência:</b> conquistou 3 territórios na mesma vez, ganha +2 tropas no próximo reforço.</p>
   <p><b>Fortes</b> (ícone de torre) dão +1 no maior dado de quem defende.</p>
@@ -441,8 +441,9 @@ const POWERS={
   furia:{name:'Fúria',txt:'+1 em todos os seus dados de ataque até o fim desta vez.',when:['reinforce','attack']},
   muralha:{name:'Muralha',txt:'Todos os seus territórios ganham +1 no maior dado da defesa até a sua próxima vez.',when:['reinforce','attack','move']}
 };
+const missionN=s=>{const n=s.players.length,tot=IDS.length;return Math.min(tot-2,Math.max(Math.ceil(tot/n)+6,Math.ceil(tot*.4)))};
 function giveMissions(s){
-  const n=s.players.length,tot=IDS.length,isz={};IDS.forEach(i=>isz[T[i].isl]=(isz[T[i].isl]||0)+1);
+  const n=s.players.length,isz={};IDS.forEach(i=>isz[T[i].isl]=(isz[T[i].isl]||0)+1);
   const pairs=[];for(let a=0;a<ACT.length;a++)for(let b=a+1;b<ACT.length;b++){const z=isz[ACT[a]]+isz[ACT[b]];if(z>=8&&z<=12)pairs.push([ACT[a],ACT[b]])}
   const kinds=['islands','count','three'];if(n>=3)kinds.push('elim','elim');
   const pk=shuffle(Object.keys(POWERS));
@@ -450,7 +451,7 @@ function giveMissions(s){
     let k=kinds[rnd(kinds.length)];if(k==='islands'&&!pairs.length)k='count';
     const m={k};
     if(k==='islands')m.isl=pairs[rnd(pairs.length)].slice();
-    if(k==='count')m.n=Math.min(tot-2,Math.max(Math.ceil(tot/n)+6,Math.ceil(tot*.4)));
+    if(k==='count'||k==='elim')m.n=missionN(s); // em 'elim' é a missão reserva, se outra pessoa eliminar o alvo antes
     if(k==='elim'){const o=s.players.map((q,j)=>j).filter(j=>j!==i);m.t=o[rnd(o.length)]}
     p.mission=m;p.power={k:pk[i%pk.length],used:false};
   });
@@ -461,11 +462,15 @@ function missionTxt(s,i){const m=s.players[i]&&s.players[i].mission;if(!m)return
   if(m.k==='three')return 'Dominar 3 ilhas inteiras, quaisquer.';
   if(m.k==='elim')return 'Eliminar '+s.players[m.t].name+' do jogo.';
   return ''}
+function missionNote(s,i){const m=s.players[i].mission;if(!m)return '';
+  if(m.k==='elim'&&s.players[m.t].alive)return 'Se outra pessoa eliminar '+s.players[m.t].name+' antes de você, sua missão passa a ser dominar '+(m.n||missionN(s))+' territórios com pelo menos 2 tropas em cada.';
+  if(m.was!=null)return 'Antes era eliminar '+s.players[m.was].name+', mas '+s.players[m.by].name+' eliminou primeiro.';
+  return ''}
 function missionProg(s,i){const m=s.players[i].mission;if(!m)return '';
   if(m.k==='islands'){const own=islandsOf(s,i);return 'Agora: '+m.isl.filter(k=>own.includes(k)).length+' de 2 ilhas.'}
   if(m.k==='count')return 'Agora: '+IDS.filter(x=>s.T[x].o===i&&s.T[x].t>=2).length+' de '+m.n+'.';
   if(m.k==='three')return 'Agora: '+islandsOf(s,i).length+' de 3 ilhas.';
-  if(m.k==='elim')return s.players[m.t].alive?s.players[m.t].name+' ainda tem '+countT(s,m.t)+' territórios.':'';
+  if(m.k==='elim')return s.players[m.t].alive?s.players[m.t].name+' ainda tem '+(countT(s,m.t)===1?'1 território.':countT(s,m.t)+' territórios.'):'';
   return ''}
 function missionDone(s,i){const m=s.players[i].mission;if(!m||s.round<2)return false;
   if(m.k==='islands'){const own=islandsOf(s,i);return m.isl.every(k=>own.includes(k))}
@@ -536,7 +541,7 @@ function apply(s,a,actor){
         if(s.conqN===3){me.streak=2;logp(s,P,me.name+' conquistou 3 na vez: +2 tropas no próximo reforço.');ev(s,{k:'streak',p:P})}
         const dp=s.players[def];
         logp(s,P,me.name+' conquistou '+T[to].name+' de '+dp.name+'.');
-        if(countT(s,def)===0){dp.alive=false;s.outN++;dp.out=s.outN;dp.outBy=P;s.players.forEach((q,j)=>{const m=q.mission;if(m&&m.k==='elim'&&m.t===def&&j!==P){q.mission={k:'count',n:Math.min(IDS.length-2,Math.max(Math.ceil(IDS.length/s.players.length)+6,Math.ceil(IDS.length*.4)))}}});me.stars+=dp.stars;dp.stars=0;logp(s,def,dp.name+' foi eliminado por '+me.name+'!');b.elim=def}
+        if(countT(s,def)===0){dp.alive=false;s.outN++;dp.out=s.outN;dp.outBy=P;s.players.forEach((q,j)=>{const m=q.mission;if(m&&m.k==='elim'&&m.t===def&&j!==P&&q.alive)q.mission={k:'count',n:m.n||missionN(s),was:def,by:P}});me.stars+=dp.stars;dp.stars=0;logp(s,def,dp.name+' foi eliminado por '+me.name+'!');b.elim=def}
         s.occupy={from,to,min:Math.min(an,X(from).t-1),max:X(from).t-1};
         if(s.occupy.min<1)s.occupy.min=1;
         checkWin(s);
@@ -615,14 +620,24 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ================= MAPA ================= */
 const svg=$('map');
-function labelPos(k){ // lugar livre perto da ilha para o nome
-  const ns=IDS.filter(i=>T[i].isl===k),xs=ns.map(i=>T[i].x),ys=ns.map(i=>T[i].y);
-  const w=(ISL[k].name.length+3)*9.6,x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const cands=[];for(const y of [y1+62,y0-48])for(const side of ['start','end','middle']){let lx=side==='start'?x0-30:side==='end'?x1+30:(x0+x1)/2;let a=side==='start'?lx:side==='end'?lx-w:lx-w/2;a=Math.max(6,Math.min(594-w,a));cands.push({x0:a,x1:a+w,y:Math.max(18,Math.min(MAP_H-6,y))})}
-  let best=null,bs=-1e9;
-  for(const c of cands){let m=1e9;for(const i of IDS){const t=T[i],dx=Math.max(c.x0-t.x,0,t.x-c.x1),dy=Math.max(c.y-16-t.y,0,t.y-(c.y+4));m=Math.min(m,Math.hypot(dx,dy)-(t.isl===k?40:52))}if(m>bs){bs=m;best=c}}
-  return {x:best.x0,y:best.y,anc:'start'};
+const medir=document.createElement('canvas').getContext('2d');
+function rotulos(){ // etiqueta de cada ilha: perto dela, longe das vizinhas, sem cobrir território nem outra etiqueta
+  medir.font='800 17px "Baloo 2",system-ui,sans-serif';
+  const H=25,R={},gap=(r,t)=>Math.hypot(Math.max(r.x-t.x,0,t.x-r.x-r.w),Math.max(r.y-t.y,0,t.y-r.y-H));
+  const cand={};ACT.forEach(k=>{
+    const ns=IDS.filter(i=>T[i].isl===k).map(i=>T[i]),os=IDS.filter(i=>T[i].isl!==k).map(i=>T[i]),w=medir.measureText(ISL[k].name+' +'+ISL[k].bonus).width+20;
+    const x0=Math.min(...ns.map(t=>t.x)),x1=Math.max(...ns.map(t=>t.x)),y0=Math.min(...ns.map(t=>t.y)),y1=Math.max(...ns.map(t=>t.y)),c=[];
+    for(let y=Math.max(3,y0-76);y<=Math.min(MAP_H-H-3,y1+52);y+=6)for(let x=Math.max(5,x0-w-46);x<=Math.min(595-w,x1+46);x+=9){
+      const r={x,y,w},a=Math.min(...ns.map(t=>gap(r,t)));if(a<43||a>66)continue;const o=Math.min(...os.map(t=>gap(r,t)));if(o<41)continue;
+      c.push({...r,s:Math.min(o-a,55)-(a-43)*1.4-Math.abs(x+w/2-(x0+x1)/2)*.06})}
+    cand[k]=c.sort((p,q)=>q.s-p.s);R[k]=c[0]||{x:Math.max(5,Math.min(595-w,(x0+x1-w)/2)),y:Math.min(MAP_H-H-3,y1+44),w,s:0}});
+  const bate=(p,q)=>p.x<q.x+q.w+5&&q.x<p.x+p.w+5&&p.y<q.y+H+4&&q.y<p.y+H+4;
+  for(let v=0;v<3;v++)ACT.forEach(k=>{const os=ACT.filter(j=>j!==k).map(j=>R[j]);const c=cand[k].find(p=>!os.some(q=>bate(p,q)));if(c)R[k]=c});
+  return ACT.map(k=>{const r=R[k],t=IDS.filter(i=>T[i].isl===k).map(i=>T[i]).sort((p,q)=>gap(r,p)-gap(r,q))[0];
+    const qx=Math.max(r.x+13,Math.min(r.x+r.w-13,t.x)),qy=Math.max(r.y+H/2,Math.min(r.y+H/2,t.y)),d=Math.hypot(t.x-qx,t.y-qy)||1,ux=(t.x-qx)/d,uy=(t.y-qy)/d,L=Math.max(0,d-37);
+    return {k,...r,h:H,tail:`${qx-uy*10},${qy+ux*10} ${qx+uy*10},${qy-ux*10} ${qx+ux*L},${qy+uy*L}`}});
 }
+const claro=c=>{const v=parseInt(c.slice(1),16);return (.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))>125};
 function drawStatic(){
   let h=`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f6286"/><stop offset="1" stop-color="#073a55"/></linearGradient>
   <pattern id="wv" width="60" height="40" patternUnits="userSpaceOnUse"><path d="M4 22q8-7 16 0t16 0" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2.5"/></pattern>
@@ -634,7 +649,7 @@ function drawStatic(){
   h+=ACT.map(k=>blob(k,50,84,ISL[k].shore)).join('');
   h+=ACT.map(k=>blob(k,43,70,ISL[k].land)).join('');
   h+='<g>'+LAND_E.filter(([a])=>ADJ[a]).map(([a,b])=>`<line x1="${T[a].x}" y1="${T[a].y}" x2="${T[b].x}" y2="${T[b].y}" stroke="${ISL[T[a].isl].shore}" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>`).join('')+'</g>';
-  h+='<g font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="17" paint-order="stroke" stroke="#06324a" stroke-width="5" stroke-linejoin="round" fill="#fff">'+ACT.map(k=>{const I=ISL[k],L=labelPos(k);return `<text x="${L.x}" y="${L.y}" text-anchor="${L.anc}">${I.name} <tspan fill="#ffcf3f">+${I.bonus}</tspan></text>`}).join('')+'</g>';
+  h+='<g font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="17" style="pointer-events:none">'+rotulos().map(L=>{const I=ISL[L.k],f=claro(I.land)?'#0a2536':'#fff';return `<polygon points="${L.tail}" fill="${I.land}" stroke="#06324a" stroke-width="3" stroke-linejoin="round"/><rect class="rot" data-isl="${L.k}" x="${L.x}" y="${L.y}" width="${L.w}" height="${L.h}" rx="9" fill="${I.land}" stroke="#06324a" stroke-width="3"/><polygon points="${L.tail}" fill="${I.land}"/><text x="${L.x+L.w/2}" y="${L.y+18.5}" text-anchor="middle" fill="${f}">${I.name} +${I.bonus}</text>`}).join('')+'</g>';
   h+='<g id="evl" style="pointer-events:none"></g><g id="nodes"></g><g id="aim" style="pointer-events:none"></g><g id="fx" style="pointer-events:none"></g>';
   svg.innerHTML=h;
   clampView();
@@ -839,19 +854,25 @@ function renderWin(force){
   ui.winSeen=S.seq;
   const w=S.players[S.winner];
   const again=mode==='local'?'<button class="pri" id="wNew">Jogar de novo</button>':mode==='host'?'<button class="pri" id="wNew">Nova partida com a sala</button>':'<p class="status">Quem criou a sala pode começar outra.</p>';
-  $('winBody').innerHTML=`<h2 style="color:${w.color};font-size:40px">${esc(w.name)} venceu!</h2><p class="muted" style="margin:0">${S.winBy==='missao'?'Cumpriu a missão secreta: '+esc(missionTxt(S,S.winner))+' ':''}${S.round} rodadas.</p>${scoreTable()}${S.players.some(q=>q.mission)?'<h3>Missões de cada um</h3><div style="font-size:14px">'+S.players.map((q,i)=>`<div><i class="dot" style="background:${q.color}"></i> ${esc(q.name)}: ${esc(missionTxt(S,i))}</div>`).join('')+'</div>':''}<div class="row"><button class="ghost" id="wMap">Ver o mapa</button>${again}</div><button class="ghost" id="wHome">Sair para o início</button>`;
+  $('winBody').innerHTML=`<h2 style="color:${w.color};font-size:40px">${esc(w.name)} venceu!</h2><p class="muted" style="margin:0">${S.winBy==='missao'?'Cumpriu a missão secreta: '+esc(missionTxt(S,S.winner))+' ':''}${S.round} rodadas.</p>${scoreTable()}${S.players.some(q=>q.mission)?'<h3>Missões de cada um</h3><div style="font-size:14px">'+S.players.map((q,i)=>`<div><i class="dot" style="background:${q.color}"></i> ${esc(q.name)}: ${esc(missionTxt(S,i))}${q.mission&&q.mission.was!=null?' <span class="muted">'+esc(missionNote(S,i))+'</span>':''}</div>`).join('')+'</div>':''}<div class="row"><button class="ghost" id="wMap">Ver o mapa</button>${again}</div><button class="ghost" id="wHome">Sair para o início</button>`;
   ov('ovWin',true);
   $('wMap').onclick=()=>ov('ovWin',false);
   if($('wNew'))$('wNew').onclick=()=>{ov('ovWin',false);if(mode==='local')openSetup(S.players.map(p=>({name:p.name,color:p.color})));else hostBackToLobby()};
   $('wHome').onclick=()=>{ov('ovWin',false);leaveToHome()};
 }
-function showMission(i){
-  const q=S.players[i];if(!q||!q.mission){toast('Esta partida não tem missões');return}
-  const pw=q.power,D=pw&&POWERS[pw.k];
-  $('missionBody').innerHTML=`<h2>Sua missão secreta</h2><p style="margin:0;font-size:19px;font-weight:700">${esc(missionTxt(S,i))}</p><p class="muted" style="margin:0">${esc(missionProg(S,i))} Cumpriu na sua vez, vence na hora, mesmo sem chegar na meta. Não mostre para ninguém.</p>
-  ${D?`<h3>Seu poder especial</h3><p style="margin:0"><b>${D.name}</b>: ${esc(D.txt)} ${pw.used?'<span class="muted">(já usado)</span>':'Uma vez por partida, pelo botão roxo na sua vez.'}</p>`:''}
+function showMission(i,changed){
+  const q=S&&S.players[i];if(!q||!q.mission){toast('Esta partida não tem missões');return}
+  const m=q.mission,pw=q.power,D=pw&&POWERS[pw.k],nome=j=>esc(S.players[j].name);changed=changed&&m.was!=null;
+  $('missionBody').innerHTML=`<h2>${changed?'Sua missão mudou':'Sua missão secreta'}</h2>${changed?`<p style="margin:0">${nome(m.by)} eliminou ${nome(m.was)} antes de você. Agora a sua missão é:</p>`:''}
+  <p style="margin:0;font-size:19px;font-weight:700">${m.k==='islands'?'Dominar inteiras as ilhas '+m.isl.map(k=>`<span style="white-space:nowrap"><i class="dot" style="background:${ISL[k].land};border:2px solid #fff;width:15px;height:15px;vertical-align:-1px"></i> ${ISL[k].name}</span>`).join(' e ')+'.':esc(missionTxt(S,i))}</p>
+  <p class="muted" style="margin:0">${esc(missionProg(S,i))} Cumpriu na sua vez${S.round<2?', a partir da rodada 2':''}, vence na hora, mesmo sem chegar na meta. Não mostre para ninguém.</p>
+  ${!changed&&missionNote(S,i)?`<p class="muted" style="margin:0">${esc(missionNote(S,i))}</p>`:''}
+  ${m.k==='islands'?'<button id="msMap">Ver as duas ilhas no mapa</button>':''}
+  ${D&&!changed?`<h3>Seu poder especial</h3><p style="margin:0"><b>${D.name}</b>: ${esc(D.txt)} ${pw.used?'<span class="muted">(já usado)</span>':'Uma vez por partida, pelo botão roxo na sua vez.'}</p>`:''}
   <button class="pri" id="msClose">Entendi</button>`;
   ov('ovMission',true);$('msClose').onclick=()=>ov('ovMission',false);
+  if($('msMap'))$('msMap').onclick=()=>{ov('ovMission',false);view.w=1e6;clampView();
+    const g=svgEl('g',{});IDS.filter(x=>m.isl.includes(T[x].isl)).forEach(x=>{const n=svgEl('g',{transform:`translate(${T[x].x},${T[x].y})`},g);svgEl('circle',{class:'aimring',r:43,fill:'none',stroke:'#06324a','stroke-width':11},n);svgEl('circle',{class:'aimring',r:43,fill:'none',stroke:'#fff','stroke-width':6},n)});later(6000,()=>g.remove())};
 }
 function renderCover(){
   if(mode!=='local'||!S||S.winner!=null){$('cover').classList.remove('on');return}
@@ -861,8 +882,9 @@ function renderCover(){
   $('coverSub').textContent='Rodada '+S.round+' · você recebe '+S.pool+' tropas'+(S.poolNote&&S.poolNote.length?' ('+S.poolNote.join(', ')+')':'')+(p.stars?' · ★'+p.stars:'')+(S.event&&EVENTS[S.event.k]?' · Evento: '+EVENTS[S.event.k].name:'');
   $('cover').classList.add('on');
 }
-$('coverGo').onclick=()=>{ui.cover=S.turn;$('cover').classList.remove('on')};
-$('coverMis').onclick=()=>{ui.cover=S.turn;$('cover').classList.remove('on');showMission(S.cur)};
+function coverDone(ask){ui.cover=S.turn;$('cover').classList.remove('on');const m=curP().mission,nova=!!(m&&m.was!=null&&!m.seen);if(nova){m.seen=true;saveLocal()}if(ask||nova)showMission(S.cur,nova)}
+$('coverGo').onclick=()=>coverDone(false);
+$('coverMis').onclick=()=>coverDone(true);
 /* ================= JOGADAS AO VIVO E ANIMAÇÕES ================= */
 function routeD(a,b){const A=T[a],B=T[b];if((S.longe||[]).some(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a))){const side=(A.x+B.x)/2<300?-1:1,cx=side<0?-70:670,cy=(A.y+B.y)/2;return {d:`M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}`,mx:(A.x+2*cx+B.x)/4,my:(A.y+2*cy+B.y)/4}}return {d:`M${A.x},${A.y} L${B.x},${B.y}`,mx:(A.x+B.x)/2,my:(A.y+B.y)/2}}
 function drawEvLayer(){
@@ -985,7 +1007,9 @@ function shareAim(){
 }
 function render(){
   if(!S)return;
-  if(mode!=='local'&&S.gid&&myIdx>=0&&S.players[myIdx]&&S.players[myIdx].mission&&ui.misShown!==S.gid&&S.winner==null){ui.misShown=S.gid;const k='seisilhas-mis';if(LS.get(k)!==S.gid){LS.set(k,S.gid);setTimeout(()=>showMission(myIdx),400)}}
+  if(mode!=='local'&&S.gid&&myIdx>=0&&S.players[myIdx]&&S.players[myIdx].mission&&S.winner==null){
+    const m=S.players[myIdx].mission,ch=m.was!=null,id=S.gid+(ch?'-'+m.was:''),k='seisilhas-mis';
+    if(ui.misShown!==id){ui.misShown=id;if(LS.get(k)!==id){LS.set(k,id);setTimeout(()=>{if(S&&S.winner==null&&S.players[myIdx])showMission(myIdx,ch)},ch?1800:400)}}}
   if(setMap(mapOf(S),S.flip,S.longe)){drawStatic();fitStart()}
   drawEvLayer();drawNodes();drawAim();playEvents();renderTop();renderPanel();renderAtk();renderOcc();renderMove();renderCover();renderWin();shareAimSoon();
   if($('ovScore').classList.contains('on'))renderScore();
@@ -1016,6 +1040,7 @@ function dispatch(a){
   if(mode==='client'){clSend({t:'act',pid:me.pid,a});}
 }
 function saveLocal(){LS.set(K_LOCAL,S);try{window.claude?.hot?.snapshot?.(()=>({local:S}))}catch(e){}}
+try{document.fonts.ready.then(()=>{if(S)drawStatic(),render()})}catch(e){}
 function startGameScreen(){show('game');ensureMap(S);drawStatic();fitStart();render();keepAwake()}
 
 /* ================= TELA INICIAL / CONFIG LOCAL ================= */
