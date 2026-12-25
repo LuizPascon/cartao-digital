@@ -118,10 +118,10 @@ function cuida(){ // roda o tempo todo: sempre que não há um caminho bom até 
   if(!dir&&temDireto()&&t-dirFim>descanso){if(ok)melhoras++;tentaDireto()}
   if(res&&(ok||(res.abriu&&t-res.abriu>6000))){larga(res);res=null}
   if(!ok&&!res&&temReserva()&&t-(entrou?perdeu:desde)>(entrou?600:nDir||!temDireto()?300:1800))tentaReserva();
-  if(ok)return;const h=gente.find(p=>p.casa)?.nome||'quem criou a sala',tempo=t-(entrou?perdeu:desde),cedo=tempo<5000&&!pausa,rede=navigator.onLine!==false&&(tempo<5000||res?.naRede||servOk>t-9000);
+  if(ok)return;const h=gente.find(p=>p.casa)?.nome||'quem criou a sala',tempo=t-(entrou?perdeu:desde),cedo=tempo<5000&&!pausa,rede=navigator.onLine!==false&&(tempo<5000||res?.naRede||peer?.open||servOk>t-9000);
   if(!entrou){
     if(tempo>240000){const c=codigo;solta();return diz('erro',`Não achei a sala ${c}. Confere o código e tenta de novo com a sala aberta.`)}
-    diz('procurando',tempo<6000?`Procurando a sala ${codigo}…`:rede?`Ainda não achei a sala ${codigo}. Confere as letras, ou pede pra quem criou deixar a tela da sala aberta. Continuo procurando.`:'Este celular tá sem internet. Continuo tentando.')}
+    diz('procurando',tempo<6000?`Procurando a sala ${codigo}…`:rede?`Ainda não entrei na sala ${codigo}. Confere as letras e pede pra quem criou deixar a tela da sala aberta. Se continuar assim, põe os celulares no mesmo Wi-Fi.`:'Este celular tá sem internet. Continuo tentando.')}
   else if(tempo>1200)diz('caiu',cedo?'Voltando pra sala…':rede?`O celular de ${h} saiu da sala. Assim que voltar, a gente continua.`:'Este celular ficou sem internet. Volto assim que ela voltar.',cedo?'Voltando pra sala…':rede?`Esperando ${h} voltar`:'Sem internet')}
 setInterval(cuida,500);
 function recebeVisita(d,c){

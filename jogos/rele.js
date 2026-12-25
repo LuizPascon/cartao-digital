@@ -1,7 +1,8 @@
 /* rele.js: o caminho reserva da sala. Quando a rede não deixa um celular falar direto com o outro, as mensagens passam por
    servidores públicos de mensagens (MQTT 3.1.1 por WebSocket), cifradas com uma chave que os dois celulares combinam na hora. */
 window.RELE=(()=>{
-const SERVIDORES=()=>window.SALA_RELES||['wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+/* o último atende na porta comum dos sites, pra rede que só libera essa; usuário e senha dele são públicos */
+const SERVIDORES=()=>window.SALA_RELES||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://public:public@public.cloud.shiftr.io/'];
 const cifra=globalThis.crypto?.subtle,te=new TextEncoder(),td=new TextDecoder(),PEDACO=12000,A=65,F=70,M=77,O=79;
 const sorteio=n=>crypto.getRandomValues(new Uint8Array(n)),hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
 const cola=(...p)=>{const a=p.map(x=>typeof x==='string'?te.encode(x):x instanceof Uint8Array?x:Uint8Array.from(x)),r=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let i=0;for(const x of a){r.set(x,i);i+=x.length}return r};
@@ -11,12 +12,13 @@ const pode=()=>typeof WebSocket!=='undefined'&&!!cifra&&SERVIDORES().length>0;
 
 /* ---------- um servidor: conecta, assina, manda, e se refaz sozinho quando cai ---------- */
 function servidor(url,ev){
+  const e=new URL(url),usuario=decodeURIComponent(e.username),senha=decodeURIComponent(e.password);e.username=e.password='';const endereco=e.href;
   let ws=null,buf=new Uint8Array(0),ligado=false,fim=false,espera=700,volta=null,visto=0,prazo=null;const temas=new Set();
   const manda=b=>{if(ws?.readyState===1)try{ws.send(b)}catch{}},pulsa=()=>manda(pacote(0xC0,[]));
   function liga(){
-    clearTimeout(volta);if(fim||ws)return;let w;try{w=new WebSocket(url,'mqtt')}catch{return tentaDepois()}
+    clearTimeout(volta);if(fim||ws)return;let w;try{w=new WebSocket(endereco,'mqtt')}catch{return tentaDepois()}
     ws=w;w.binaryType='arraybuffer';clearTimeout(prazo);prazo=setTimeout(()=>ws===w&&!ligado&&cai(),8000);
-    w.onopen=()=>ws===w&&manda(pacote(0x10,cola(texto('MQTT'),[4,2,0,45],texto('jt'+hex(sorteio(9))))));
+    w.onopen=()=>ws===w&&manda(pacote(0x10,cola(texto('MQTT'),[4,usuario?0xC2:2,0,45],texto('jt'+hex(sorteio(9))),usuario?cola(texto(usuario),texto(senha)):[])));
     w.onmessage=e=>{if(ws!==w)return;visto=Date.now();buf=buf.length?cola(buf,new Uint8Array(e.data)):new Uint8Array(e.data);while(ws===w&&umPacote());};
     w.onclose=()=>ws===w&&cai();w.onerror=()=>{}}
   function umPacote(){
