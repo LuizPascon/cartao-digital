@@ -2,7 +2,8 @@
    O celular que cria a sala guarda a partida; os outros se ligam direto nele. */
 (()=>{
 const PRE='jogos-da-turma-1-',LETRAS='BCDFGHJKLMNPQRSTVWXZ',CORES=['#ffd12b','#ff5a5f','#3ddc84','#35b6ff','#ff8fc7','#ff9f1c','#b58cff','#29d3c2','#c2f23a','#fffdf0','#c98a57','#9fb4c7','#ff6fe0','#7ad0a0','#e8c39e','#8ea0ff'],MAX=16;
-const le=(k,p)=>{try{return JSON.parse(localStorage.getItem('jogos-'+k))??p}catch{return p}},poe=(k,v)=>{try{v===null?localStorage.removeItem('jogos-'+k):localStorage.setItem('jogos-'+k,JSON.stringify(v))}catch{}};
+/* ?j=2 no endereço abre um segundo jogador no mesmo navegador */
+const J='jogos-'+(new URLSearchParams(location.search).get('j')||'').slice(0,4),le=(k,p)=>{try{return JSON.parse(localStorage.getItem(J+k))??p}catch{return p}},poe=(k,v)=>{try{v===null?localStorage.removeItem(J+k):localStorage.setItem(J+k,JSON.stringify(v))}catch{}};
 const clona=x=>x===undefined?x:JSON.parse(JSON.stringify(x)),sorte=n=>Math.floor(Math.random()*n),limpa=t=>String(t??'').replace(/\s+/g,' ').trim().slice(0,12);
 const eu=Object.assign({pid:Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),nome:'',cara:sorte(1e6)},le('eu',{}));poe('eu',eu);
 let papel=null,codigo=null,gente=[],jogo=null,noite={},estado=null,quer={},peer=null,fio=null,volta=null,falhas=0,entrou=false,ultima=0,desvio=0,amostras=[],situ={k:'',t:''},voz=null;

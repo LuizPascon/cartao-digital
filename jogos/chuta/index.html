@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600;700&family=Shrikhand&display=swap">
-<link rel="stylesheet" href="../nucleo.css?v=bad79b56">
+<link rel="stylesheet" href="../nucleo.css?v=a2fdf1e9">
 <style>
 :root{color-scheme:light;--grama:#1f8645;--grama2:#1a793d;--cal:#fffdf0;--tinta:#10261a;--papel:#fffbe8;--madeira:#1c2f25;--placa:#fff6d2;--laranja:#e2440c;--amarelo:#ffd12b;--luz:#fff3b0;--noite:#07110c;--grito:Shrikhand,"Cooper Black",Georgia,serif;--num:"Barlow Condensed","Arial Narrow",sans-serif;--texto:Barlow,system-ui,sans-serif;
 --n-fundo:repeating-linear-gradient(180deg,var(--grama) 0 96px,var(--grama2) 96px 192px);--n-pe:#1a793d;--n-tinta:var(--cal);--n-cartao:var(--papel);--n-cartao-t:var(--tinta);--n-acao:var(--laranja);--n-acao-s:#8f2703;--n-acao-t:#fff;--n-raio:16px;--n-texto:var(--texto);--n-h1:400 clamp(36px,11vw,56px) var(--grito);--n-h3:800 24px var(--num);--n-bt:400 26px/1.05 var(--grito);--n-num:800 27px/1 var(--num)}
@@ -272,7 +272,7 @@ function lance(V,d){
 
 function abrePlacar(V){
   const d=desc(V.d),w=V.res.perto;$('pl-tit').textContent=w.length?`Mais perto: ${lista(w.map(p=>p===eu?'você':pessoa(p).nome))}`:`Pergunta ${V.q+1} de ${V.n}`;$('pl-res').textContent=`A resposta era ${mostraN(d.a,d)}${d.ano||!d.u?'':' '+d.u}.`;pePlacar(V);placarVivo($('pl'),V.pts,V.ganhos,$('pl-caixa').clientHeight);osc('triangle',523,.95,.1,.3);osc('triangle',784,1.05,.16,.3)}
-function pePlacar(V){const u=V.q+1>=V.n;$('pl-pe').innerHTML=SALA.casa?`<button class="vai" id="segue">${u?'Ver quem ganhou':'Próxima pergunta'}</button>`:`<p class="n-espera">${esc(dono().nome)} chama ${u?'o resultado':'a próxima'}</p>`}
+function pePlacar(V){const u=V.q+1>=V.n;poe('pl-pe',SALA.casa?`<button class="vai" id="segue" data-r="${V.q}">${u?'Ver quem ganhou':'Próxima pergunta'}</button>`:`<p class="n-espera">${esc(dono().nome)} chama ${u?'o resultado':'a próxima'}</p>`)}
 
 /* ---------- toques ---------- */
 $('teclas').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();tecla(b.dataset.t)}});$('teclas').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&!e.detail)tecla(b.dataset.t)});
