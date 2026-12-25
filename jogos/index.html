@@ -89,9 +89,9 @@ h1{font:400 clamp(43px,14.4vw,72px)/.92 var(--titulo);text-align:center;text-sha
 <script src="peerjs.min.js?v=63e15ecc"></script><script src="qr.js?v=4c79be16"></script><script src="caras.js?v=0fc8116c"></script><script src="sala.js?v=6e422e3d"></script>
 <script>
 {
-const VERSAO={'quente':'9434036d','forno':'54e3dd0f','impostora':'90e925a6','chuta':'c866965f'},CONJUNTO='0a0f6dff',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const VERSAO={'quente':'9434036d','forno':'54e3dd0f','impostora':'90e925a6','relampago':'494e3f40','chuta':'c866965f'},CONJUNTO='fe47574d',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const JOGOS={quente:['Batata quente','Passa a bola antes de estourar',2],forno:['Batata no forno','Quem aguenta mais sem queimar',1],impostora:['Batata impostora','Descobre quem não sabe a palavra',3],relampago:['Desafio relâmpago','Raciocínio e reflexo, valendo ponto',1],chuta:['Chuta aí','Chuta um número e torce',1]};
-const PRONTOS=['quente','forno','impostora','chuta'];for(const k in JOGOS)if(!PRONTOS.includes(k))delete JOGOS[k];
+const PRONTOS=['quente','forno','impostora','relampago','chuta'];for(const k in JOGOS)if(!PRONTOS.includes(k))delete JOGOS[k];
 const TACA='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 2H19V5H23C23 11 20 13 17.5 13.4 16 15.6 14 16.4 13.5 16.6V19H18V22H6V19H10.5V16.6C10 16.4 8 15.6 6.500 13.400 4 13 1 11 1 5H5Z"/></svg>';
 const poe=(i,h)=>{const e=$(i);if(e._h!==h){e._h=h;e.innerHTML=h}};
 let vindo=null,ks=null,vistos=new Set(),confirma=null;
@@ -113,7 +113,7 @@ function desenha(){
   if($('t-cod').textContent!==SALA.codigo){$('t-cod').textContent=SALA.codigo;$('qr').innerHTML=qr(link());if(doLink()!==SALA.codigo)history.replaceState(null,'','#'+SALA.codigo)}
   poe('sofa',pessoas());const dono=SALA.gente.find(p=>p.casa),on=SALA.gente.filter(p=>p.on).length;
   $('s-tit').textContent=SALA.casa?(on<2?'Quando a turma entrar, escolhe o jogo':'Escolhe o jogo'):`${dono?.nome||'Quem criou'} escolhe. Toca no que você quer`;
-  const q=SALA.quer;poe('quadros',Object.entries(JOGOS).map(([id,[n,t,m]])=>`<button class="quadro${on<m?' nao':''}" data-jogo="${id}"><span class="moldura"><img src="posters/${id}.webp?v=76edf71e" alt="" width="480" height="432"></span><b>${n}</b><small>${on<m?`Precisa de ${m} pessoas`:t}</small><span class="votos">${SALA.gente.filter(p=>q[p.pid]===id).map(p=>cara(p)).join('')}</span></button>`).join('')+(SALA.casa&&PRONTOS.length>1?'<button class="quadro" data-jogo="?"><span class="moldura"><span class="sorte">?</span></span><b>Sorteio</b><small>Deixa a sorte escolher</small></button>':''));
+  const q=SALA.quer;poe('quadros',Object.entries(JOGOS).map(([id,[n,t,m]])=>`<button class="quadro${on<m?' nao':''}" data-jogo="${id}"><span class="moldura"><img src="posters/${id}.webp?v=824c1aa2" alt="" width="480" height="432"></span><b>${n}</b><small>${on<m?`Precisa de ${m} pessoas`:t}</small><span class="votos">${SALA.gente.filter(p=>q[p.pid]===id).map(p=>cara(p)).join('')}</span></button>`).join('')+(SALA.casa&&PRONTOS.length>1?'<button class="quadro" data-jogo="?"><span class="moldura"><span class="sorte">?</span></span><b>Sorteio</b><small>Deixa a sorte escolher</small></button>':''));
   $('voz').checked=SALA.voz;$('s-sai').textContent=SALA.casa?'Fechar a sala':'Sair da sala';
   if(jogo)abreJogo(jogo);else fechaJogo();
   $('f-cod').textContent=SALA.codigo;$('f-situ').textContent=s.k==='ok'?`${on} na sala`:'Ajeitando a antena…';
