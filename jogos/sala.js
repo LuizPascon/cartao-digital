@@ -72,7 +72,7 @@ function ligaVisita(){
   p.on('error',e=>{if(p!==peer||papel!=='visita')return;
     if(e.type==='peer-unavailable'){if(!entrou&&falhas>=1){const c=codigo;solta();diz('erro',`Não achei a sala ${c}. Confere o código e se o celular de quem criou tá com a sala aberta.`);return}}
     if(!fio?.open)religa()})}
-function religa(){if(papel!=='visita')return;const c=fio;fio=null;try{c?.close()}catch{}falhas++;diz(entrou?'caiu':'procurando',entrou?'Voltando pra sala…':`Procurando a sala ${codigo}…`);clearTimeout(volta);volta=setTimeout(ligaVisita,Math.min(700*falhas,4000))}
+function religa(){if(papel!=='visita')return;const c=fio;fio=null;try{c?.close()}catch{}falhas++;diz(entrou?'caiu':'procurando',entrou?'Voltando pra sala…':falhas>1?`A ligação com a sala ${codigo} tá demorando. Põe os celulares no mesmo Wi-Fi.`:`Procurando a sala ${codigo}…`);clearTimeout(volta);volta=setTimeout(ligaVisita,Math.min(700*falhas,4000))}
 const pinga=()=>fio&&manda(fio,{t:'p',a:Date.now()});
 function recebeVisita(d){
   if(!d||typeof d!=='object')return;ultima=Date.now();

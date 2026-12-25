@@ -17,7 +17,7 @@ function chia(tipo,f,at,d,g,fim,sobe=.004,q=.9,para,abs){const A=som();if(!A)ret
 function solta(buf,i,d,at=0,g=1){const A=som();if(!A||!buf)return null;const s=A.createBufferSource(),v=A.createGain();s.buffer=buf;v.gain.value=g;s.connect(v).connect(geral);s.start(A.currentTime+.02+at,Math.max(0,i-.02),d+.08);return s}
 const toca=(id,at=0,g=1)=>{som();const m=MAPA[id];if(!m||!vozes)return 0;solta(vozes,m[0],m[1],at,g);return m[1]},anuncia=(id,at=0,g=1)=>SALA.voz?toca(id,at,g):0;
 const FANFARRA=()=>[0,4,7,12,7,12,16,19].forEach((n,i)=>{const d=i===7?1.1:.13;osc('sawtooth',392*2**(n/12),i*.13,d,.13);osc('square',196*2**(n/12),i*.13,d,.08)});
-document.addEventListener('pointerdown',()=>{SALA.som.destrava?.();som()},true);
+for(const e of['pointerdown','pointerup','click'])document.addEventListener(e,()=>{SALA.som.destrava?.();som()},true);
 addEventListener('pagehide',()=>{SALA.largou?.(N.liga);try{geral?.disconnect()}catch{}});
 
 /* ---------- partida: a casa guarda o estado e manda pra cada um o que ele pode ver ---------- */

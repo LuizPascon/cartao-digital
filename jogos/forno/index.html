@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lilita+One&display=swap">
-<link rel="stylesheet" href="../nucleo.css?v=a2fdf1e9">
+<link rel="stylesheet" href="../nucleo.css?v=ha2fdf1e9">
 <style>
 /* Cozinha retrô: parede amarelo-manteiga de bolinha, forno esmaltado rosa, brasa laranja atrás do vidro, botão framboesa. */
 :root{color-scheme:light;--parede:#ffd25e;--esmalte:#ff93b1;--tinta:#3a0f1e;--acao:#b3123f;--traco:#2b1408;--letreiro:"Lilita One","Arial Rounded MT Bold",Impact,sans-serif;--texto:"Baloo 2",Nunito,system-ui,sans-serif;
@@ -73,10 +73,10 @@ section[data-tela]{position:fixed;inset:0;display:flex;flex-direction:column;gap
 <section data-tela="placar" hidden><h2 id="pl-tit" tabindex="-1"></h2><p id="pl-nota" hidden></p><div id="pl-caixa"><ol id="pl"></ol></div><div id="pl-pe"></div></section>
 <div id="clarao"></div>
 
-<script src="../caras.js?v=0fc8116c"></script><script src="../nucleo.js?v=58794a90"></script>
+<script src="../caras.js?v=h0fc8116c"></script><script src="../nucleo.js?v=h1018de0b"></script>
 <script>
 {
-const VOZ={"normal":[0.18,1.055],"turbo":[1.415,2.982],"escuro":[4.577,2.285],"duas":[7.042,3.592],"emperrada":[10.814,3.344],"secreta":[14.338,2.923],"queijo":[17.441,2.904],"final":[20.525,2.531],"dupla":[23.237,2.908],"medroso":[26.325,3.479],"ladrao":[29.983,3.354],"vaivem":[33.517,2.407],"fujona":[36.104,2.247],"panelao":[38.531,3.822],"susto":[42.532,3.007],"pedido":[45.72,3.008],"premiada":[48.908,2.995],"lenha":[52.082,3.773],"relampago":[56.035,2.592],"caiu":[58.808,0.819],"mentira":[59.807,0.575],"carvao":[60.562,0.937],"queimou":[61.678,0.889],"salvos":[62.748,1.115],"c3":[64.043,0.513],"c2":[64.736,0.549],"c1":[65.465,0.205],"ja":[65.85,1.273],"ganhou":[67.303,1.1],"p1":[68.583,0.8],"p2":[69.562,0.516],"p3":[70.258,0.96],"p4":[71.398,1.144],"p5":[72.722,0.666],"p6":[73.568,0.929],"p7":[74.677,1.288],"p8":[76.145,1.044]};carregaVoz('vozes.mp3?v=9e35f7a2',VOZ);
+const VOZ={"normal":[0.18,1.055],"turbo":[1.415,2.982],"escuro":[4.577,2.285],"duas":[7.042,3.592],"emperrada":[10.814,3.344],"secreta":[14.338,2.923],"queijo":[17.441,2.904],"final":[20.525,2.531],"dupla":[23.237,2.908],"medroso":[26.325,3.479],"ladrao":[29.983,3.354],"vaivem":[33.517,2.407],"fujona":[36.104,2.247],"panelao":[38.531,3.822],"susto":[42.532,3.007],"pedido":[45.72,3.008],"premiada":[48.908,2.995],"lenha":[52.082,3.773],"relampago":[56.035,2.592],"caiu":[58.808,0.819],"mentira":[59.807,0.575],"carvao":[60.562,0.937],"queimou":[61.678,0.889],"salvos":[62.748,1.115],"c3":[64.043,0.513],"c2":[64.736,0.549],"c1":[65.465,0.205],"ja":[65.85,1.273],"ganhou":[67.303,1.1],"p1":[68.583,0.8],"p2":[69.562,0.516],"p3":[70.258,0.96],"p4":[71.398,1.144],"p5":[72.722,0.666],"p6":[73.568,0.929],"p7":[74.677,1.288],"p8":[76.145,1.044]};carregaVoz('vozes.mp3?v=h9e35f7a2',VOZ);
 const ROSTO=`<g class="mexe"><g class="corpo"><use href="#corpo"/></g>
 <g data-f="dorme"><path class="t n" style="stroke-width:9" d="M140 170C150 184 176 184 186 170M214 168C224 182 250 182 260 168"/><path class="t n" d="M184 226C194 234 208 234 218 226"/><g fill="#fff" stroke="#2b1408" stroke-width="6" paint-order="stroke" style="font:400 46px var(--letreiro)"><text class="ronco" x="292" y="86">z</text><text class="ronco" x="306" y="66">z</text><text class="ronco" x="298" y="76">z</text></g></g>
 <g data-f="boa"><ellipse cx="124" cy="210" rx="16" ry="10" fill="#f0875a"/><ellipse cx="276" cy="205" rx="16" ry="10" fill="#f0875a"/><ellipse class="t" cx="164" cy="168" rx="23" ry="28" fill="#fff"/><ellipse class="t" cx="236" cy="165" rx="23" ry="28" fill="#fff"/><circle cx="168" cy="172" r="11" fill="#2b1408"/><circle cx="232" cy="169" r="11" fill="#2b1408"/><path class="t n" style="stroke-width:8" d="M168 222C180 246 222 245 234 219"/></g>
