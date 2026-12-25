@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sala de jogos</title>
+<meta name="description" content="Jogos pra turma toda jogar junto, cada um no próprio celular.">
+<meta name="theme-color" content="#5f1f2f">
+<meta property="og:title" content="Sala de jogos"><meta property="og:type" content="website"><meta property="og:image" content="https://luizpascon.github.io/cartao-digital/jogos/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta property="og:description" content="Entra na sala e joga com a turma, cada um no seu celular.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect y='26' width='100' height='70' rx='18' fill='%23e3a92f'/%3E%3Crect x='14' y='38' width='56' height='44' rx='10' fill='%231d1230'/%3E%3Cpath d='M32 4 50 26 72 2' stroke='%23e3a92f' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Caprasimo&display=swap">
+<style>
+/* A sala da avó: papel de parede vinho, televisão de madeira com paninho de crochê e palha de aço na antena, sofá mostarda. A TV mostra o código, o sofá enche conforme a turma entra e os jogos são quadros na parede. Tema único: é uma sala à noite, com a TV acesa. */
+:root{color-scheme:dark;--parede:#74283a;--flor:#81324500;--vinho:#4a1522;--creme:#fff3d9;--mostarda:#e6ab32;--mostarda2:#c4871a;--madeira:#96572f;--madeira2:#6d3b1e;--tinta:#2c0f18;--tela:#1d1230;--fosforo:#ffe9a8;--titulo:Caprasimo,"Cooper Black",Georgia,serif;--texto:"Baloo 2",Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;color:var(--creme);background-color:var(--parede);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='96'%3E%3Cg fill='none' stroke='%238a3a4e' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M18 10C6 22 6 36 18 46 30 36 30 22 18 10ZM18 46V62M18 54C8 52 5 60 8 66 15 66 18 62 18 54M18 54C28 52 31 60 28 66 21 66 18 62 18 54M54 58C42 70 42 84 54 94 66 84 66 70 54 58ZM54 94V110M54-2V14M54 6C44 4 41 12 44 18 51 18 54 14 54 6M54 6C64 4 67 12 64 18 57 18 54 14 54 6'/%3E%3C/g%3E%3C/svg%3E");font:500 17px/1.4 var(--texto);-webkit-tap-highlight-color:transparent;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h2{font:400 26px/1.1 var(--titulo);text-wrap:balance;outline:0}
+button,input,a{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.bt{display:grid;place-items:center;width:100%;min-height:58px;padding:8px 16px;border:0;border-radius:16px;background:var(--mostarda);color:var(--tinta);font:400 23px/1.1 var(--titulo);box-shadow:0 6px 0 #7a4b08;text-decoration:none;text-align:center}.bt:active{transform:translateY(4px);box-shadow:0 2px 0 #7a4b08}.bt:disabled{background:#8a4a58;color:#fff3d9b0;box-shadow:none;transform:none;cursor:default}
+.leve{display:grid;place-items:center;width:100%;min-height:50px;padding:6px 14px;border:3px solid var(--creme);border-radius:15px;background:#0000;font-weight:700;line-height:1.15;text-align:center;text-decoration:none}.leve:active{background:var(--creme);color:var(--tinta)}
+main{max-width:540px;margin:0 auto;padding:58px 16px max(26px,env(safe-area-inset-bottom));display:grid;gap:22px}
+.linha{display:flex;gap:10px}.linha>*{flex:1}
+/* televisão */
+.tv{position:relative;padding:15px 15px 40px;border-radius:26px;background:linear-gradient(90deg,#0000 0 12%,#0001 12% 14%,#0000 14% 47%,#0001 47% 48%,#0000 48% 80%,#0001 80% 82%,#0000 82%),linear-gradient(var(--madeira),var(--madeira2));box-shadow:inset 0 0 0 4px #4b2611,0 10px 0 #3a1020}
+.antena{position:absolute;left:50%;bottom:calc(100% - 9px);width:210px;margin-left:-105px;overflow:visible}
+.croche{position:absolute;z-index:1;top:-7px;left:50%;width:154px;margin-left:-77px;filter:drop-shadow(0 3px 0 #0003)}
+.tela{position:relative;overflow:hidden;min-height:172px;padding:18px 16px;border-radius:24px/30px;background:radial-gradient(ellipse at 50% 40%,#3a2560,var(--tela) 75%);box-shadow:inset 0 0 0 5px #f2dfb6,inset 0 0 0 9px #2a1710,inset 0 0 34px #000a;color:var(--fosforo);display:grid;align-content:center}
+.tela::after{content:"";position:absolute;inset:9px;border-radius:18px/24px;pointer-events:none;background:repeating-linear-gradient(0deg,#fff1 0 1px,#0000 1px 4px)}.tv.chuvisco .tela::after{background:repeating-linear-gradient(0deg,#fff3 0 2px,#0004 2px 3px,#fff1 3px 7px);animation:chuvisco .22s infinite steps(3)}@keyframes chuvisco{to{background-position:0 21px}}
+.tv::after{content:"";position:absolute;right:26px;bottom:10px;width:64px;height:21px;background:radial-gradient(circle at 10.5px 50%,#4b2611 3px,#f2dfb6 3.6px 9px,#4b2611 9.6px 10.5px,#0000 11px) 0 0/32px 100%}.tv::before{content:"";position:absolute;left:26px;bottom:14px;width:96px;height:13px;background:repeating-linear-gradient(90deg,#4b2611 0 4px,#0000 4px 9px)}
+.canal{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.canal small{display:block;font-size:15.5px;font-weight:600;opacity:.85}.codigo{font:400 clamp(39px,12.4vw,60px)/1 var(--titulo);letter-spacing:.05em;text-shadow:0 0 18px #ffd47a88}
+#qr{display:block;border:0;padding:0;background:#fff;border-radius:9px;overflow:hidden;width:min(33vw,142px);aspect-ratio:1}#qr svg{display:block;width:100%;height:100%}
+h1{font:400 clamp(43px,14.4vw,72px)/.92 var(--titulo);text-align:center;text-shadow:0 0 22px #ffd47a99}#recado{text-align:center;font-weight:700;font-size:17px;line-height:1.2;min-height:1.2em;margin-top:10px;text-wrap:balance}
+/* sofá */
+.sofa{position:relative;margin:0 6px;padding:20px 14px 12px;border-radius:30px 30px 14px 14px;background:linear-gradient(#0000 calc(100% - 46px),#0002 calc(100% - 46px) calc(100% - 41px),#0001 0),var(--mostarda);box-shadow:inset 0 0 0 4px #7a4b08,0 9px 0 #3a1020;color:var(--tinta);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 4px}
+.sofa::before,.sofa::after{content:"";position:absolute;bottom:-5px;width:26px;height:68px;border-radius:14px 14px 9px 9px;background:var(--mostarda2);box-shadow:inset 0 0 0 4px #7a4b08}.sofa::before{left:-11px}.sofa::after{right:-11px}
+.pes{position:relative;width:78px;border:0;background:none;padding:0;display:grid;justify-items:center;gap:1px;text-align:center;color:inherit;z-index:1}.pes .cara{width:62px;margin-top:-6px}.pes b{font-weight:800;font-size:15px;line-height:1.1;max-width:100%;overflow-wrap:anywhere}.pes.sumiu .cara{opacity:.4;filter:grayscale(1)}.pes small{font-weight:700;font-size:12.5px;line-height:1.05}.pes.novo .cara{animation:senta .5s cubic-bezier(.3,1.7,.5,1)}@keyframes senta{from{transform:translateY(-60px) scale(.7);opacity:0}}
+.trofeu{position:absolute;top:-8px;right:2px;min-width:27px;height:27px;padding:0 5px;border-radius:14px;background:var(--vinho);color:#ffd96b;font:800 15px/27px var(--texto);display:flex;gap:2px;align-items:center;justify-content:center}.trofeu svg{width:12px}
+.vaga{width:78px;display:grid;place-items:center;opacity:.55}.vaga i{width:54px;height:54px;border-radius:50%;border:4px dashed #7a4b08}
+/* quadros */
+.quadros{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;align-items:start}.quadro{position:relative;border:0;padding:0;background:none;text-align:center;color:var(--creme)}
+.quadro span.moldura{display:block;padding:8px;border-radius:8px;background:linear-gradient(135deg,#c98b4d,var(--madeira2));box-shadow:0 7px 0 #3a1020,inset 0 0 0 2px #e2b173}.quadro img,.quadro .sorte{display:block;width:100%;height:auto;aspect-ratio:10/9;object-fit:cover;object-position:50% 0;border-radius:3px;background:var(--tela)}.quadro b{display:block;margin-top:13px;font:400 19px/1.08 var(--titulo)}.quadro small{display:block;font-size:14.5px;font-weight:600;opacity:.9;line-height:1.2;margin-top:3px}
+.quadro .sorte{display:grid;place-items:center;font:400 84px/1 var(--titulo);color:var(--fosforo)}.quadro:active .moldura{transform:translateY(4px);box-shadow:0 3px 0 #3a1020}.quadro.nao{opacity:.5}.quadro:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 8px)}.votos{position:absolute;top:-10px;left:-5px;right:-5px;display:flex;flex-wrap:wrap;justify-content:center;gap:0}.votos .cara{width:40px;margin:0 -4px;animation:senta .4s}
+.campo{display:block}.campo span{font:400 21px/1.2 var(--titulo)}input{width:100%;height:58px;border:3px solid var(--creme);border-radius:15px;background:var(--vinho);padding:0 16px;font-size:21px;font-weight:700;margin-top:7px}input::placeholder{color:#e8c9b0a0;font-weight:600}
+.nome{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:end}#troca{border:0;background:none;padding:0;line-height:0}#troca .cara{width:78px}
+#cod{text-transform:uppercase;letter-spacing:.22em;text-align:center;font:400 27px var(--titulo)}
+/* jogo na tela */
+#palco{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:auto 1fr;background:var(--faixa,#2c0f18)}#palco iframe{border:0;width:100%;height:100%;display:block;background:var(--faixa,#2c0f18)}
+#faixa{display:flex;align-items:center;gap:10px;height:42px;padding:0 8px 0 14px;color:var(--faixa-t,#fff);font-weight:700;font-size:15.5px;white-space:nowrap}#faixa b{font:400 19px/1 var(--titulo);letter-spacing:.06em}#f-situ{flex:1;overflow:hidden;text-overflow:ellipsis}#f-menu{height:34px;border:2.5px solid currentColor;border-radius:11px;background:none;padding:0 12px;font-weight:800;font-size:15px}
+/* folha de baixo */
+#folha{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;background:#1b060dbf;overscroll-behavior:contain}#folha>div{width:100%;max-width:540px;max-height:92dvh;overflow:auto;background:var(--parede);border-radius:26px 26px 0 0;padding:20px 16px max(20px,env(safe-area-inset-bottom));display:grid;gap:15px;box-shadow:0 -5px 0 var(--mostarda)}
+.chave{display:flex;align-items:center;gap:14px;font-weight:700;cursor:pointer}.chave span{flex:1;line-height:1.2}.chave small{display:block;font-weight:500;font-size:15px}.chave input{appearance:none;flex:none;width:60px;height:35px;margin:0;padding:0;border-radius:20px;background:radial-gradient(circle at 14px 50%,var(--creme) 9.5px,#0000 10.4px) var(--vinho);cursor:pointer}.chave input:checked{background:radial-gradient(circle at 40px 50%,var(--tinta) 9.5px,#0000 10.4px) var(--mostarda);border-color:var(--mostarda)}
+.turma{display:flex;flex-wrap:wrap;gap:8px;list-style:none}.turma li{display:flex;align-items:center;gap:6px;background:var(--vinho);border-radius:24px;padding:3px 12px 3px 5px;font-weight:700}.turma .cara{width:38px}.turma .sumiu{opacity:.55}.turma button{width:32px;height:32px;margin-right:-7px;border:0;border-radius:50%;background:#0000;font-weight:800;font-size:18px}
+#zoom{position:fixed;inset:0;z-index:10;border:0;width:100%;background:#fff;color:#1d1230;display:grid;place-content:center;justify-items:center;gap:14px;font:400 52px/1 var(--titulo);letter-spacing:.08em}#zoom svg{width:min(88vw,70vh)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<main id="fora">
+  <div class="tv" id="tv">
+    <svg class="antena" viewBox="0 0 210 62" aria-hidden="true"><path d="M105 60 58 10M105 60 156 6" stroke="#d8d3cc" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#b9bcc4" stroke-width="2.6" stroke-linecap="round"><path d="M44 12C40-2 66-6 70 6 74 18 52 26 46 16 42 6 60 0 66 8 70 16 54 22 50 14M52 4C62 0 72 12 62 20M42 8C46 22 62 24 70 14"/><path d="M142 8C138-6 164-10 168 2 172 14 150 22 144 12 140 2 158-4 164 4 168 12 152 18 148 10M150 0C160-4 170 8 160 16M140 4C144 18 160 20 168 10"/></g><ellipse cx="105" cy="60" rx="22" ry="8" fill="#3b1d0e"/></svg>
+    <svg class="croche" viewBox="0 0 154 34" aria-hidden="true"><g fill="#fffaf0"><path d="M0 0H154V14H0Z"/><path d="M0 13a11 11 0 0 0 22 0 11 11 0 0 0 22 0 11 11 0 0 0 22 0 11 11 0 0 0 22 0 11 11 0 0 0 22 0 11 11 0 0 0 22 0 11 11 0 0 0 22 0Z"/></g><g fill="#a66a3c"><circle cx="11" cy="15" r="3"/><circle cx="33" cy="15" r="3"/><circle cx="55" cy="15" r="3"/><circle cx="77" cy="15" r="3"/><circle cx="99" cy="15" r="3"/><circle cx="121" cy="15" r="3"/><circle cx="143" cy="15" r="3"/><circle cx="22" cy="6" r="1.9"/><circle cx="44" cy="6" r="1.9"/><circle cx="66" cy="6" r="1.9"/><circle cx="88" cy="6" r="1.9"/><circle cx="110" cy="6" r="1.9"/><circle cx="132" cy="6" r="1.9"/></g></svg>
+    <div class="tela"><h1 id="t-nome">Sala de<br>jogos</h1><div class="canal" id="t-canal" hidden><div><small>Código da sala</small><p class="codigo" id="t-cod"></p></div><button id="qr" aria-label="Aumentar o QR code"></button></div><p id="recado" role="status" hidden></p></div>
+  </div>
+
+  <section id="porta" style="display:grid;gap:18px">
+    <div class="nome"><button id="troca" aria-label="Trocar a carinha"></button><label class="campo"><span>Seu nome</span><input id="nome" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="Nome ou apelido"></label></div>
+    <div id="p-convidado" hidden style="display:grid;gap:14px"><button class="bt" id="p-entra"></button><button class="leve" id="p-outra">Usar outro código</button></div>
+    <div id="p-escolha" style="display:grid;gap:18px"><button class="bt" id="p-cria">Criar a sala</button>
+      <form class="linha" id="p-form" style="align-items:end"><label class="campo"><span>Já tem sala?</span><input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BKTX" aria-label="Código da sala"></label><button class="leve" style="flex:0 0 116px;height:58px">Entrar</button></form></div>
+    <p style="font-size:16px">Um celular cria a sala. Os outros entram com o código ou apontando a câmera pro QR code, e todo mundo joga ligado.</p>
+  </section>
+
+  <section id="sala" hidden style="display:grid;gap:24px">
+    <button class="leve" id="s-link">Mandar o link da sala</button>
+    <div class="sofa" id="sofa"></div>
+    <h2 id="s-tit" tabindex="-1"></h2>
+    <div class="quadros" id="quadros"></div>
+    <label class="chave" id="s-voz"><span>A voz dos jogos sai neste celular<small>Deixa ligada num celular só, o que tiver o som mais alto.</small></span><input type="checkbox" id="voz"></label>
+    <button class="leve" id="s-sai" style="border-color:#0000;text-decoration:underline"></button>
+  </section>
+  <p style="font-size:13.5px;opacity:.8;text-align:center">Voz: Letícia-F123, do RHVoice, licença CC BY-SA 4.0.</p>
+</main>
+
+<div id="palco" hidden><div id="faixa"><b id="f-cod"></b><span id="f-situ" role="status"></span><button id="f-menu">Menu</button></div></div>
+<div id="folha" hidden role="dialog" aria-modal="true"><div id="folha-c"></div></div>
+<button id="zoom" hidden aria-label="Fechar o QR code"></button>
+<video id="aceso" src="tela-acesa.mp4?v=7330e5b9" loop playsinline preload="auto" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;top:0;left:0"></video>
+<script src="peerjs.min.js?v=63e15ecc"></script><script src="qr.js?v=4c79be16"></script><script src="caras.js?v=0fc8116c"></script><script src="sala.js?v=1c4a1a6e"></script>
+<script>
+{
+const VERSAO={'chuta':'73ecd8f7'},CONJUNTO='1d1f57de',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const JOGOS={quente:['Batata quente','Passa a bola antes de estourar',2],forno:['Batata no forno','Quem aguenta mais sem queimar',1],impostora:['Batata impostora','Descobre quem não sabe a palavra',3],relampago:['Desafio relâmpago','Raciocínio e reflexo, valendo ponto',1],chuta:['Chuta aí','Chuta um número e torce',1]};
+const PRONTOS=['chuta'];for(const k in JOGOS)if(!PRONTOS.includes(k))delete JOGOS[k];
+const TACA='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 2H19V5H23C23 11 20 13 17.5 13.4 16 15.6 14 16.4 13.5 16.6V19H18V22H6V19H10.5V16.6C10 16.4 8 15.6 6.500 13.400 4 13 1 11 1 5H5Z"/></svg>';
+const poe=(i,h)=>{const e=$(i);if(e._h!==h){e._h=h;e.innerHTML=h}};
+let vindo=null,ks=null,vistos=new Set(),confirma=null;
+const doLink=()=>(location.hash.match(/^#([A-Za-z]{4})$/)?.[1]||'').toUpperCase(),link=()=>location.origin+location.pathname+'#'+SALA.codigo;
+const qr=t=>{const q=qrcode(0,'M');q.addData(t);q.make();const k=q.getModuleCount();let d='';for(let y=0;y<k;y++)for(let x=0;x<k;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="-2 -2 ${k+4} ${k+4}" role="img" aria-label="QR code da sala" shape-rendering="crispEdges"><path fill="#fff" d="M-2-2H${k+2}V${k+2}H-2Z"/><path d="${d}" fill="#000"/></svg>`};
+/* a tela não dorme enquanto a sala está aberta */
+let trava=null;const acende=sim=>{const v=$('aceso');if(sim){v.play().catch(()=>{});if(!trava)navigator.wakeLock?.request('screen').then(w=>{trava=w;w.addEventListener('release',()=>trava=null)}).catch(()=>{})}else{v.pause();trava?.release().catch(()=>{})}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SALA.papel)acende(true)});
+document.addEventListener('pointerdown',()=>{SALA.som.destrava();if(SALA.papel)acende(true)},true);
+
+function pessoas(){
+  const g=SALA.gente,n=SALA.noite;return g.map(p=>{const novo=!vistos.has(p.pid);vistos.add(p.pid);const v=n[p.pid]?.v||0;return`<button class="pes${p.on?'':' sumiu'}${novo?' novo':''}" data-pes="${p.pid}">${cara(p)}<b>${esc(p.nome)}</b>${p.on?'':'<small>caiu</small>'}${v?`<span class="trofeu" aria-label="${v} vitórias">${TACA}${v}</span>`:''}</button>`}).join('')+(g.length<2?'<span class="vaga" aria-hidden="true"><i></i></span>'.repeat(2):'')}
+function desenha(){
+  const s=SALA.situ,dentro=SALA.papel&&SALA.entrou,jogo=SALA.jogo;
+  $('porta').hidden=!!dentro;$('sala').hidden=!dentro;$('t-nome').hidden=!!dentro;$('t-canal').hidden=!dentro;$('tv').classList.toggle('chuvisco',['abrindo','procurando','caiu'].includes(s.k));
+  const rec=s.k==='erro'?s.t:s.k==='procurando'?s.t:s.k==='abrindo'||s.k==='caiu'?'Ajeitando a antena… '+(s.k==='caiu'?s.t:''):'';$('recado').textContent=rec;$('recado').hidden=!rec;
+  for(const i of['p-entra','p-cria'])$(i).disabled=s.k==='procurando';
+  if(!dentro){$('troca').innerHTML=cara({cara:SALA.eu.cara,cor:'#ffd12b'});$('p-convidado').hidden=!vindo;$('p-escolha').hidden=!!vindo;$('p-entra').textContent=`Entrar na sala ${vindo||''}`;if(document.activeElement!==$('nome')&&!$('nome').value)$('nome').value=SALA.eu.nome;fechaJogo();return}
+  if($('t-cod').textContent!==SALA.codigo){$('t-cod').textContent=SALA.codigo;$('qr').innerHTML=qr(link());if(doLink()!==SALA.codigo)history.replaceState(null,'','#'+SALA.codigo)}
+  poe('sofa',pessoas());const dono=SALA.gente.find(p=>p.casa),on=SALA.gente.filter(p=>p.on).length;
+  $('s-tit').textContent=SALA.casa?(on<2?'Quando a turma entrar, escolhe o jogo':'Escolhe o jogo'):`${dono?.nome||'Quem criou'} escolhe. Toca no que você quer`;
+  const q=SALA.quer;poe('quadros',Object.entries(JOGOS).map(([id,[n,t,m]])=>`<button class="quadro${on<m?' nao':''}" data-jogo="${id}"><span class="moldura"><img src="posters/${id}.webp?v=45217e7b" alt="" width="480" height="432"></span><b>${n}</b><small>${on<m?`Precisa de ${m} pessoas`:t}</small><span class="votos">${SALA.gente.filter(p=>q[p.pid]===id).map(p=>cara(p)).join('')}</span></button>`).join('')+(SALA.casa&&PRONTOS.length>1?'<button class="quadro" data-jogo="?"><span class="moldura"><span class="sorte">?</span></span><b>Sorteio</b><small>Deixa a sorte escolher</small></button>':''));
+  $('voz').checked=SALA.voz;$('s-sai').textContent=SALA.casa?'Fechar a sala':'Sair da sala';
+  if(jogo)abreJogo(jogo);else fechaJogo();
+  $('f-cod').textContent=SALA.codigo;$('f-situ').textContent=s.k==='ok'?`${on} na sala`:'Ajeitando a antena…';
+  if(!$('folha').hidden&&!confirma)menu()}
+function abreJogo(j){if(ks===j.k)return;if(!JOGOS[j.id])return recarrega('jogo'+j.k);fechaJogo();ks=j.k;$('folha').hidden=true;confirma=null;const f=document.createElement('iframe');f.src=`${j.id}/index.html?v=${VERSAO[j.id]||1}`;f.title=JOGOS[j.id][0];f.allow='autoplay; screen-wake-lock; vibrate';$('palco').append(f);$('palco').hidden=false;$('fora').hidden=true;document.body.style.overflow='hidden'}
+function fechaJogo(){if(ks===null)return;ks=null;$('palco').querySelector('iframe')?.remove();$('palco').hidden=true;$('fora').hidden=false;document.body.style.overflow='';$('folha').hidden=true;confirma=null;scrollTo(0,0);tema('#2c0f18','#fff3d9')}
+function tema(f,t){const p=$('palco').style;p.setProperty('--faixa',f);p.setProperty('--faixa-t',t);document.querySelector('meta[name=theme-color]').content=ks===null?'#5f1f2f':f}
+SALA.tema=tema;
+/* celular com página velha se atualiza sozinho e volta pra sala */
+const recarrega=x=>{try{if(sessionStorage.getItem('jogos-rec')===x)return;sessionStorage.setItem('jogos-rec',x)}catch{return}location.reload()};SALA.versao=CONJUNTO;SALA.outraVersao=v=>recarrega('v'+v);
+
+/* ---------- folha de baixo: menu do jogo e confirmações ---------- */
+function menu(){
+  confirma=null;$('folha').hidden=false;poe('folha-c',`<div class="canal" style="color:var(--creme)"><div><small>Código da sala</small><p class="codigo">${SALA.codigo}</p></div><div style="width:118px;border-radius:9px;overflow:hidden;line-height:0">${qr(link())}</div></div>
+  <ul class="turma">${SALA.gente.map(p=>`<li class="${p.on?'':'sumiu'}">${cara(p)}${esc(p.nome)}${p.on?'':' (caiu)'}${SALA.casa&&!p.casa&&!p.on?`<button data-tira="${p.pid}" aria-label="Tirar ${esc(p.nome)}">✕</button>`:''}</li>`).join('')}</ul>
+  <label class="chave"><span>A voz do jogo sai neste celular</span><input type="checkbox" id="m-voz"${SALA.voz?' checked':''}></label>
+  <button class="bt" data-f="fecha">Voltar pro jogo</button>${SALA.casa?'<button class="leve" data-f="troca">Trocar de jogo</button>':''}<button class="leve" data-f="sai" style="border-color:#0000;text-decoration:underline">${SALA.casa?'Fechar a sala':'Sair da sala'}</button>`)}
+function pergunta(t,x,ok,f){confirma=f;$('folha').hidden=false;poe('folha-c',`<h2>${t}</h2><p>${x}</p><button class="bt" data-f="sim">${ok}</button><button class="leve" data-f="nao">Cancelar</button>`)}
+$('folha').addEventListener('click',e=>{if(e.target===$('folha')){$('folha').hidden=true;confirma=null;return}const t=e.target.closest('[data-tira]');if(t){SALA.tira(t.dataset.tira);return}
+  const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;
+  if(f==='sim'){const c=confirma;confirma=null;$('folha').hidden=true;c()}else if(f==='nao'){confirma=null;ks===null?$('folha').hidden=true:menu()}else if(f==='fecha')$('folha').hidden=true;
+  else if(f==='troca')pergunta('Trocar de jogo?','A partida de agora acaba pra todo mundo.','Trocar',()=>SALA.abreJogo(null));else if(f==='sai')sair()});
+$('folha').addEventListener('change',e=>{if(e.target.id==='m-voz')SALA.voz=e.target.checked});
+const sair=()=>pergunta(SALA.casa?'Fechar a sala?':'Sair da sala?',SALA.casa?'Todo mundo é desconectado e a partida acaba.':'Você pode voltar com o mesmo código.',SALA.casa?'Fechar':'Sair',()=>{vindo=null;history.replaceState(null,'',location.pathname);vistos.clear();SALA.sai();acende(false)});
+
+/* ---------- botões ---------- */
+const clica=(i,f)=>$(i).addEventListener('click',f);
+const pronto=()=>{const n=$('nome').value.trim();if(!n){$('nome').focus();$('recado').hidden=false;$('recado').textContent='Escreve seu nome primeiro.';return false}SALA.som.destrava();SALA.perfil(n);acende(true);return true};
+clica('troca',()=>{SALA.perfil($('nome').value||SALA.eu.nome,Math.floor(Math.random()*1e6));desenha()});
+$('nome').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+clica('p-cria',()=>pronto()&&SALA.abre());clica('p-entra',()=>pronto()&&SALA.entra(vindo));clica('p-outra',()=>{vindo=null;history.replaceState(null,'',location.pathname);desenha()});
+$('p-form').addEventListener('submit',e=>{e.preventDefault();$('cod').blur();if(pronto())SALA.entra($('cod').value)});
+clica('s-link',async()=>{const u=link(),t=`Entra na sala ${SALA.codigo} pra jogar com a gente:`;if(navigator.share)try{await navigator.share({title:'Sala de jogos',text:t,url:u});return}catch(e){if(e.name==='AbortError')return}open('https://wa.me/?text='+encodeURIComponent(t+'\n'+u),'_blank','noopener')});
+clica('qr',()=>{$('zoom').hidden=false;$('zoom').innerHTML=qr(link())+SALA.codigo});clica('zoom',()=>$('zoom').hidden=true);
+$('quadros').addEventListener('click',e=>{const b=e.target.closest('[data-jogo]');if(!b)return;let id=b.dataset.jogo;const on=SALA.gente.filter(p=>p.on).length;if(!SALA.casa)return SALA.prefere(id);
+  if(id==='?')id=SALA.sorteia('jogo',Object.keys(JOGOS).filter(k=>on>=JOGOS[k][2]))[0];if(on<JOGOS[id][2]){$('s-tit').textContent=`${JOGOS[id][0]} precisa de ${JOGOS[id][2]} pessoas`;$('s-tit').scrollIntoView({block:'center',behavior:'smooth'});return}SALA.abreJogo(id)});
+$('sofa').addEventListener('click',e=>{const b=e.target.closest('[data-pes]');if(!b)return;const p=SALA.gente.find(x=>x.pid===b.dataset.pes);if(!p)return;
+  if(p.pid===SALA.pid){SALA.perfil(SALA.eu.nome,Math.floor(Math.random()*1e6));return}
+  if(SALA.casa)pergunta(`Tirar ${esc(p.nome)} da sala?`,'A pessoa pode voltar com o código.','Tirar',()=>SALA.tira(p.pid))});
+$('voz').addEventListener('change',e=>SALA.voz=e.target.checked);clica('s-sai',sair);clica('f-menu',menu);
+addEventListener('hashchange',()=>{const c=doLink();if(c&&c!==SALA.codigo&&!SALA.papel){vindo=c;desenha()}});
+addEventListener('beforeunload',e=>{if(SALA.casa&&SALA.gente.length>1){e.preventDefault();e.returnValue=''}});
+
+SALA.aoMudar(desenha);vindo=doLink()||null;const salvo=SALA.salvo;
+if(salvo&&SALA.eu.nome&&(!vindo||vindo===salvo.codigo)){salvo.casa?SALA.abre(true):SALA.entra(salvo.codigo)}
+desenha();
+}
+</script>
+</body>
+</html>
