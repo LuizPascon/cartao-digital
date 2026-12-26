@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=DynaPuff:wght@700&display=swap">
-<link rel="stylesheet" href="../nucleo.css?v=ha2fdf1e9">
+<link rel="stylesheet" href="../nucleo.css?v=h7eeb724e">
 <style>
 /* Pasto no fim da tarde: céu coral, lua grande, morro cor de ameixa. Tudo que é claro é lã; o que está escondido no meio dela é o lobo. Letra fofa, gorda como novelo. */
 :root{color-scheme:dark;--noite:#3d2159;--noite2:#2a1540;--la:#fff3d9;--la2:#eedcb4;--brasa:#d93a27;--brasa2:#861d12;--lua:#ffd25e;--lobo:#8793ad;--traco:#241640;--letreiro:DynaPuff,"Baloo 2","Arial Rounded MT Bold",sans-serif;--texto:"Baloo 2",Nunito,system-ui,sans-serif;
@@ -75,7 +75,7 @@ section[data-tela]{position:fixed;inset:0;display:flex;flex-direction:column;gap
 
 <section data-tela="desfecho" hidden><h2 id="d-tit" tabindex="-1"></h2><div class="palavras" id="d-pal"></div><div id="d-caixa"><ol id="pl"></ol></div><div id="d-pe"></div></section>
 
-<script src="../caras.js?v=h0fc8116c"></script><script src="../nucleo.js?v=h1018de0b"></script>
+<script src="../caras.js?v=h0fc8116c"></script><script src="../nucleo.js?v=ha285558b"></script>
 <script>
 {
 carregaVoz('vozes.mp3?v=hf1ff2523',{"espia":[0.18,2.861],"dica":[3.221,2.674],"volta2":[6.075,1.055],"voto":[7.31,2.24],"mais":[9.73,1.889],"inocente":[11.799,1.052],"impostor":[13.031,0.986],"empate":[14.197,2.164],"escapou":[16.541,1.286],"era":[18.007,1.007],"chance":[19.194,2.446],"acertou":[21.82,1.307],"errou":[23.306,1.078],"todos":[24.564,2.716],"ninguem":[27.46,2.897],"ganhou":[30.537,1.105]});
@@ -131,7 +131,7 @@ jogo({id:'impostor',tema:['#2a1540','#fff3d9'],minimo:3,un:'',op:{r:5,imp:1,modo
     const d=pid===eu;
     if(S.fase==='carta'){if(m.t==='vi'&&S.jogam.includes(pid)&&!S.viu.includes(pid)){S.viu.push(pid);if(todosViram(S))S.ate=agora()+900;return true}if(m.t==='vai'&&d){vezDe(S);return true}}
     if(S.fase==='dicas'&&((m.t==='falei'&&S.ordem[S.vez]===pid)||(m.t==='pula'&&d))&&m.k===S.volta*100+S.vez){S.vez++;vezDe(S);return true}
-    if(S.fase==='voto'&&m.t==='voto'&&S.jogam.includes(pid)&&m.v!==pid&&(S.jogam.includes(m.v)||S.op.mal&&['todos','ninguem'].includes(m.v))){S.votos[pid]=m.v;S.ate=todosVotaram(S)?agora()+1600:S.t0+VOTO*1000;return true}
+    if(S.fase==='voto'&&m.t==='voto'&&S.jogam.includes(pid)&&m.v!==pid&&(S.jogam.includes(m.v)||S.op.mal&&['todos','ninguem'].includes(m.v))){if(S.votos[pid]===m.v)return;S.votos[pid]=m.v;const f=S.t0+VOTO*1000;S.ate=todosVotaram(S)?Math.min(f,agora()+1600):f;return true}
     if(S.fase==='chance'&&m.t==='chute'&&pid===S.acusada&&S.opcoes.includes(m.v)){S.chute=m.v;fecha(S);return true}
     if(S.fase==='desfecho'&&m.t==='segue'&&d){S.r<S.total?rodada(S):acaba(S);return true}},
   avanca(S){if(S.fase==='carta')vezDe(S);else if(S.fase==='dicas'){S.vez++;vezDe(S)}else if(S.fase==='voto')apura(S);else if(S.fase==='revela'){if(S.pego&&!S.op.modo){S.fase='chance';S.t0=agora();S.ate=S.t0+CHANCE*1000}else fecha(S)}else if(S.fase==='chance')fecha(S)},

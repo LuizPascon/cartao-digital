@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="../nucleo.css?v=ha2fdf1e9">
+<link rel="stylesheet" href="../nucleo.css?v=h7eeb724e">
 <style>
 /* Gibi de ação: azul-cobalto com retícula, caixa de legenda amarela, quadro branco de traço grosso, vermelho de onomatopeia. */
 :root{color-scheme:light;--azul:#2f45ff;--reticula:#2234dc;--amarelo:#ffe11a;--vermelho:#ff2e55;--tinta:#0d1035;--papel:#fff;--certo:#12b76a;--gibi:Bangers,"Arial Black",Impact,sans-serif;--texto:Rubik,system-ui,sans-serif;
@@ -54,6 +54,8 @@ section[data-tela],#nivel{max-width:620px;margin:0 auto}section[data-tela]{posit
 #teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1.7}#teclado button{border:5px solid var(--tinta);border-radius:8px;background:#fff;font:900 clamp(26px,8vw,40px)/1 var(--texto)}#teclado button:active{background:var(--amarelo)}
 .fila2{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 6px;flex:none;list-style:none;min-height:44px}.fila2 li{width:42px;transition:transform .2s;position:relative}.fila2 .falta{opacity:.38}.fila2 .cara{width:40px}.fila2 .sim::after,.fila2 .nao::after{content:"✓";position:absolute;right:-4px;bottom:0;width:20px;height:20px;border-radius:50%;border:3px solid var(--tinta);background:var(--certo);color:#fff;font:900 11px/14px var(--texto);text-align:center}.fila2 .nao::after{content:"✕";background:var(--vermelho)}
 #s-parcial{gap:12px;justify-content:center}#r-topo{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:9px 14px}#r-topo .cara{width:min(21vw,11vh,92px)}#r-topo h2{font-size:clamp(30px,8.8vw,46px)}#r-topo p{font-weight:700}#pl-caixa{flex:1;min-height:0;display:grid;align-content:center}#pl li{border:4px solid var(--tinta);border-radius:8px}
+/* celular baixo: título, pista e botões encolhem pra pergunta aparecer inteira */
+#visor{min-height:25%}@media (max-height:720px){.ops.cruz{width:min(100%,37vh)}.ops.cruz button{font-size:30px}}@media (max-height:640px){section[data-tela]{gap:7px;padding-top:7px}#titulo{min-height:46px;padding:5px 12px 3px;font-size:clamp(25px,7.2vw,34px)}#titulo svg{width:34px;height:34px}#ponto{font-size:31px}#cena{gap:8px}#visor{padding:7px}.ops{gap:8px}.ops button{min-height:46px;font-size:clamp(20px,6vw,28px);padding:2px 3px}.ops.palavra button{font-size:clamp(18px,5.3vw,25px)}.ops.dois button{min-height:62px}.ops.cruz{width:min(100%,33vh)}.ops.cruz button{font-size:25px}.ops.figs2 svg{width:44px;height:44px}#jogo #pista{height:46px}#jogo #pista span{width:32px}.fila2{min-height:36px}.fila2 li{width:34px}.fila2 .cara{width:32px}}
 /* reta final */
 #pista{position:relative;flex:none;height:62px;border:5px solid var(--tinta);border-radius:8px;background:repeating-linear-gradient(90deg,#fff 0 22px,#dfe4ff 22px 44px);overflow:hidden}#pista::after{content:"";position:absolute;right:0;top:0;bottom:0;width:16px;background:repeating-conic-gradient(var(--tinta) 0 25%,#fff 0 50%) 0 0/16px 16px}#pista span{position:absolute;top:3px;left:calc((100% - 58px)*var(--x,0));width:46px;transition:left .45s cubic-bezier(.3,0,.3,1)}#pista .eu{z-index:2;filter:drop-shadow(0 0 0 #0d1035) drop-shadow(0 0 5px var(--vermelho))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}.barra i{animation-duration:var(--d)!important}}
@@ -85,7 +87,7 @@ section[data-tela],#nivel{max-width:620px;margin:0 auto}section[data-tela]{posit
 </section>
 <section data-tela="parcial" id="s-parcial" hidden><div class="quadro" id="r-topo"></div><ul class="fila2" id="r-quem"></ul><div id="pl-caixa"><ol id="pl"></ol></div></section>
 
-<script src="../caras.js?v=h0fc8116c"></script><script src="../nucleo.js?v=h1018de0b"></script>
+<script src="../caras.js?v=h0fc8116c"></script><script src="../nucleo.js?v=ha285558b"></script>
 <script>
 {
 const VOZ={"maior":[0.18,0.905],"menor":[1.265,0.89],"diferente":[2.335,1.158],"tinta":[3.673,1.277],"escrito":[5.13,1.112],"quantos":[6.422,0.685],"sequencia":[7.287,1.471],"conta":[8.938,0.903],"seta":[10.021,1.47],"contrario":[11.671,1.478],"memoria":[13.329,0.728],"ordem":[14.237,1.156],"ordemd":[15.573,1.153],"reflexo":[16.907,1.107],"proibido":[18.194,1.061],"soverdade":[19.435,1.904],"verdade":[21.519,1.19],"intruso":[22.889,0.904],"pesado":[23.973,1.293],"leve":[25.445,1.121],"dados":[26.747,1.139],"padrao":[28.066,1.354],"relogio":[29.6,0.758],"letras":[30.538,1.12],"rima":[31.838,0.655],"oposto":[32.672,1.04],"silabas":[33.892,0.998],"repete":[35.07,1.105],"mistura":[36.356,0.611],"espelho":[37.146,1.185],"gemeas":[38.511,1.379],"falta":[40.07,1.045],"caminho":[41.295,1.082],"codigo":[42.557,1.188],"troco":[43.926,0.968],"capital":[45.073,1.038],"aperta":[46.291,1.074],"segura":[47.545,1.566],"freio":[49.29,0.679],"copos":[50.15,1.115],"sombra":[51.445,1.083],"grupo":[52.708,1.009],"vizinho":[53.897,1.051],"certo":[55.128,1.565],"som":[56.873,1.09],"plural":[58.143,0.846],"genio":[59.169,1.172],"bicho":[60.521,1.151],"invento":[61.852,1.082],"dinheiro":[63.114,1.107],"zero":[64.401,1.041],"triplo":[65.622,0.962],"dobro":[66.764,1.333],"valendo":[68.277,0.73],"corrida":[69.187,2.554],"acabou":[71.921,1.178],"ganhou":[73.279,1.105]};carregaVoz('vozes.mp3?v=h603ba6d8',VOZ);const sorteia=um;
@@ -251,7 +253,9 @@ function monta(tp,T,mostra){const d=GERA[tp](nivel(D?.k??(reta?1+(reta.n>7):0)),
   if(mostra&&!d.esp){$('cena').innerHTML=visor(d.mem);barra(mostra);const x=D;setTimeout(()=>x===D&&abreD(),mostra*1000)}else if(mostra){D.ver=mostra;ESP[d.esp](d,mostra)}else abreD()}
 function abreD(){
   const {d,T}=D;if(d.titulo||d.titulo2)titulo(d.titulo||d.titulo2);D.ini=performance.now();const x=D;clearTimeout(L.fim);if(!reta){barra(T);L.fim=setTimeout(()=>x===D&&venceu(),T*1000)}
-  if(d.esp)return ESP[d.esp](d);$('cena').innerHTML=(d.corpo?visor(d.corpo,d.escuro?'escuro':'',d.baixo?'flex:0 0 auto;min-height:84px':''):'')+botoes(d)}
+  if(d.esp)return ESP[d.esp](d);$('cena').innerHTML=(d.corpo?visor(d.corpo,d.escuro?'escuro':'',d.baixo?'flex:0 0 auto;min-height:84px':''):'')+botoes(d);cabe()}
+/* em celular baixo, o que não coube no quadro encolhe até caber */
+function cabe(){const v=$('visor'),c=v?.firstElementChild;if(!c||c.className==='monte'||c.id==='mesa')return;c.style.zoom='';const p=getComputedStyle(v),h=v.clientHeight-parseFloat(p.paddingTop)*2,w=v.clientWidth-parseFloat(p.paddingLeft)*2,r=c.getBoundingClientRect(),k=Math.min(1,h/r.height,w/r.width);if(k<.995)c.style.zoom=Math.max(.3,k*.985)}
 const CORES4=['#ff2e55','#ffe11a','#12b76a','#35b6ff'],giga=(h,c='')=>`<button class="pega ${c}" data-pega>${h}</button>`;
 const ESP={
   ordem(d){$('cena').innerHTML=`<div class="ops grade" style="--k:3">${d.cel.map(v=>v===null?'<i></i>':`<button data-v="${v}">${v}</button>`).join('')}</div>`},
@@ -289,7 +293,7 @@ $('cena').addEventListener('pointerdown',e=>{
   if(d.esp==='freio'){const x=Math.abs(D.x-.5)/(d.zona/2);return x<=1?fim(true,1-x*.7,x<.25?'Na mosca!':'Parou!',null):fim(false,0,'Passou!',null)}
   if(d.esp==='zero'){const r=Math.abs(performance.now()-D.zero)/1000;return r<=.6?fim(true,1-r/.75,r<.1?'Na mosca!':'Quase no zero!',null):fim(false,0,performance.now()<D.zero?'Cedo demais!':'Tarde demais!',null)}
   if(d.esp==='proibido')return fim(false,0,'Caiu!',null);if(d.esp==='soverdade')return d.vale?fim(true):fim(false,0,'Mentira!',null);
-  const o=d.ops[b.dataset.i];if(!o)return;if(!o.ok)b.classList.add('nao');fim(o.ok)});
+  const o=d.ops?.[b.dataset.i];if(!o)return;if(!o.ok)b.classList.add('nao');fim(o.ok)});
 function solta1(){if(!D?.seg||D.feito)return;const s=(performance.now()-D.seg)/1000,r=Math.abs(s-D.d.alvo);r<=.75?fim(true,1-r/.95,r<.12?'Na mosca!':'Boa!',null):fim(false,0,s<D.d.alvo?'Soltou cedo!':'Passou!',null);const x=$('estouro').querySelector('p');if(x)x.insertAdjacentHTML('beforeend',`<small>${seg(s)}</small>`)}
 for(const x of['pointerup','pointercancel'])$('cena').addEventListener(x,()=>D?.d.esp==='segura'&&solta1());$('cena').addEventListener('contextmenu',e=>e.preventDefault());
 $('cena').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');b?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))}});

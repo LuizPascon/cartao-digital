@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lilita+One&display=swap">
-<link rel="stylesheet" href="../nucleo.css?v=ha2fdf1e9">
+<link rel="stylesheet" href="../nucleo.css?v=h7eeb724e">
 <style>
 /* Cozinha retrô: parede amarelo-manteiga de bolinha, forno esmaltado rosa, brasa laranja atrás do vidro, botão framboesa. */
 :root{color-scheme:light;--parede:#ffd25e;--esmalte:#ff93b1;--tinta:#3a0f1e;--acao:#b3123f;--traco:#2b1408;--letreiro:"Lilita One","Arial Rounded MT Bold",Impact,sans-serif;--texto:"Baloo 2",Nunito,system-ui,sans-serif;
@@ -73,7 +73,7 @@ section[data-tela]{position:fixed;inset:0;display:flex;flex-direction:column;gap
 <section data-tela="placar" hidden><h2 id="pl-tit" tabindex="-1"></h2><p id="pl-nota" hidden></p><div id="pl-caixa"><ol id="pl"></ol></div><div id="pl-pe"></div></section>
 <div id="clarao"></div>
 
-<script src="../caras.js?v=h0fc8116c"></script><script src="../nucleo.js?v=h1018de0b"></script>
+<script src="../caras.js?v=h0fc8116c"></script><script src="../nucleo.js?v=ha285558b"></script>
 <script>
 {
 const VOZ={"normal":[0.18,1.055],"turbo":[1.415,2.982],"escuro":[4.577,2.285],"duas":[7.042,3.592],"emperrada":[10.814,3.344],"secreta":[14.338,2.923],"queijo":[17.441,2.904],"final":[20.525,2.531],"dupla":[23.237,2.908],"medroso":[26.325,3.479],"ladrao":[29.983,3.354],"vaivem":[33.517,2.407],"fujona":[36.104,2.247],"panelao":[38.531,3.822],"susto":[42.532,3.007],"pedido":[45.72,3.008],"premiada":[48.908,2.995],"lenha":[52.082,3.773],"relampago":[56.035,2.592],"caiu":[58.808,0.819],"mentira":[59.807,0.575],"carvao":[60.562,0.937],"queimou":[61.678,0.889],"salvos":[62.748,1.115],"c3":[64.043,0.513],"c2":[64.736,0.549],"c1":[65.465,0.205],"ja":[65.85,1.273],"ganhou":[67.303,1.1],"p1":[68.583,0.8],"p2":[69.562,0.516],"p3":[70.258,0.96],"p4":[71.398,1.144],"p5":[72.722,0.666],"p6":[73.568,0.929],"p7":[74.677,1.288],"p8":[76.145,1.044]};carregaVoz('vozes.mp3?v=h9e35f7a2',VOZ);
@@ -108,11 +108,12 @@ const todosFora=S=>{const n=S.mod==='duas'?2:1,d=S.dentro.filter(p=>presentes().
 function balanco(S){
   const n=S.mod==='duas'?2:1,r={},nome1=p=>pessoa(p).nome;
   for(const p of S.dentro){let v=0,lim=false,folga=99,salvas=0,bruto=0,ult=0;for(const y of S.fora[p]||[]){if(!y)continue;const l=S.T-y.t<=1.5;salvas++;lim=lim||l;folga=Math.min(folga,S.T-y.t);ult=Math.max(ult,y.t);bruto+=y.v;v+=Math.round(y.v)*(l?2:1)}r[p]={v,lim,folga,salvas,n,ult,bruto}}
-  const ok=S.dentro.filter(p=>r[p].salvas).sort((a,b)=>r[a].ult-r[b].ult);let nota='';
+  /* quem ficou sem ligação antes de tirar não derruba o bônus dos outros */
+  const conta=p=>r[p].salvas||presentes().includes(p),ok=S.dentro.filter(p=>r[p].salvas).sort((a,b)=>r[a].ult-r[b].ult);let nota='';
   if(S.mod==='medroso'&&ok.length>1){r[ok[0]].v=Math.round(r[ok[0]].v/2);nota=`${nome1(ok[0])} tirou primeiro e ficou só com a metade.`}
   if(S.mod==='ladrao'){if(ok.length>1){const l=ok.at(-1);let q=0;for(const p of ok.slice(0,-1)){const x=Math.min(100,r[p].v);r[p].v-=x;q+=x}r[l].v+=q;nota=`${nome1(l)} tirou por último e roubou ${mil(q)} pontos.`}else nota='Ninguém pra roubar dessa vez.'}
-  if(S.mod==='dupla')nota=S.duplas.map(d=>{const bom=d.every(p=>r[p].salvas),m=Math.round(d.reduce((a,p)=>a+r[p].v,0)/d.length);d.forEach(p=>{r[p].parceiro=!bom&&!!r[p].salvas;r[p].v=bom?m:0});return`${lista(d.map(nome1))}: ${bom?mil(m)+' pra cada':'perderam tudo'}`}).join('. ')+'.';
-  if(S.mod==='panelao'){if(S.dentro.every(p=>r[p].salvas)){S.dentro.forEach(p=>r[p].v+=250);nota='Todo mundo salvou: 250 a mais pra cada um!'}else nota=`${lista(S.dentro.filter(p=>!r[p].salvas).map(nome1))} queimou o bônus da turma.`.replace(/ e (.*) queimou/,' e $1 queimaram')}
+  if(S.mod==='dupla')nota=S.duplas.map(d=>{const c=d.filter(conta),bom=c.length>0&&c.every(p=>r[p].salvas),m=Math.round(c.reduce((a,p)=>a+r[p].v,0)/Math.max(1,c.length));d.forEach(p=>{r[p].parceiro=!bom&&!!r[p].salvas;r[p].v=bom&&r[p].salvas?m:0});return`${lista(d.map(nome1))}: ${bom?mil(m)+' pra cada':'perderam tudo'}`}).join('. ')+'.';
+  if(S.mod==='panelao'){if(S.dentro.filter(conta).every(p=>r[p].salvas)&&ok.length){ok.forEach(p=>r[p].v+=250);nota='Todo mundo salvou: 250 a mais pra cada um!'}else nota=`${lista(S.dentro.filter(p=>conta(p)&&!r[p].salvas).map(nome1))} queimou o bônus da turma.`.replace(/ e (.*) queimou/,' e $1 queimaram')}
   if(S.mod==='pedido'){const a=[];for(const p of ok){const d=r[p].bruto>=S.faixa[0]&&r[p].bruto<=S.faixa[1];if(d)a.push(nome1(p));r[p].v=Math.round(r[p].v*(d?2:.5));r[p].pedido=d}nota=a.length?`${lista(a)} ${a.length>1?'acertaram':'acertou'} o pedido.`:'O cliente foi embora com fome.'}
   if(S.mod==='premiada')nota=r[S.premiada]?.salvas?`${nome1(S.premiada)} salvou a batata premiada!`:`A batata premiada de ${nome1(S.premiada)} virou carvão.`;
   S.res=r;S.nota=nota}
@@ -194,7 +195,7 @@ function anima(){
   if(SALA.voz&&t-L.bate>limita(.95-t*.022,.34,.95)){L.bate=t;F.coracao(.75)}
   quadro=requestAnimationFrame(anima)}
 const clareia=()=>calmo.matches||$('clarao').animate([{opacity:1},{opacity:0}],{duration:450});
-function tira(i){const V=N.V;if(V?.fase!=='assando'||L.pend[i]||V.fora[eu]?.[i]||!V.dentro.includes(eu))return;const t=T();if(t<=.12)return;L.pend[i]=1;setTimeout(()=>{if(!N.V.fora?.[eu]?.[i])L.pend[i]=0},1200);pede({t:'tira',i,em:t});vibra(60);if(!secreta(V))F.plim();const b=$('puxa').querySelector(`[data-tira="${i}"]`);if(b&&!secreta(V))b.disabled=true}
+function tira(i){const V=N.V;if(V?.fase!=='assando'||L.pend[i]||V.fora[eu]?.[i]||!V.dentro.includes(eu))return;const t=T();if(t<=.12)return;L.pend[i]=1;setTimeout(()=>{if(N.V.fora?.[eu]?.[i]||N.V?.fase!=='assando')return;L.pend[i]=0;const x=$('puxa').querySelector(`[data-tira="${i}"]`);if(x&&!x.dataset.ok)x.disabled=false},1200);pede({t:'tira',i,em:t});vibra(60);if(!secreta(V))F.plim();const b=$('puxa').querySelector(`[data-tira="${i}"]`);if(b&&!secreta(V))b.disabled=true}
 
 function mostraBalanco(V,nova){
   const r=V.res[eu],s=$('s-balanco'),ch=JSON.stringify(r)+V.T;if(!nova&&L.bal===ch)return;L.bal=ch;const b=$('b-batata');b.classList.toggle('com-queijo',!!V.c&&!!r?.salvas&&meus(V).some(x=>x.t>=V.c));const fim=`O forno queimava aos ${dec(V.T)} segundos.`;

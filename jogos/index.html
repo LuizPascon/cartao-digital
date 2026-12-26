@@ -89,7 +89,7 @@ h1{font:400 clamp(43px,14.4vw,72px)/.92 var(--titulo);text-align:center;text-sha
 <script src="peerjs.min.js?v=h63e15ecc"></script><script src="qr.js?v=h4c79be16"></script><script src="caras.js?v=h0fc8116c"></script><script src="rele.js?v=h0aba562b"></script><script src="sala.js?v=hbbe18bd2"></script>
 <script>
 {
-const VERSAO={'quente':'h1fa8441a','forno':'ha5084b4b','impostor':'h9db48a6a','relampago':'h802c24ce','chuta':'hc4955a40','submarino':'h00e17aec','geladeira':'h6448a39a','galinha':'h2cdf67a6','bomba':'h16de725e','leilao':'h78bd87a9','mala':'h6f568b82','barraco':'h9411d04b'},CONJUNTO='hc0b65c2f',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const VERSAO={'quente':'ha6c283de','forno':'hf00e4318','impostor':'h8047c1e0','relampago':'hfb000e93','chuta':'he69eaf4c','submarino':'h3813663d','geladeira':'haf53cea7','galinha':'h3529ea71','bomba':'h961e194a','leilao':'hee26b9d9','mala':'h13c6f5da','barraco':'h18a6a3ba'},CONJUNTO='hf392207c',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const JOGOS={quente:['Batata quente','Passa a bola antes de estourar',2],forno:['Batata no forno','Quem aguenta mais sem queimar',1],impostor:['Impostor','Descobre quem não sabe a palavra',3],relampago:['Desafio relâmpago','Raciocínio e reflexo, valendo ponto',1],chuta:['Chuta aí','Chuta um número e torce',1],submarino:['Submarino furado','Grita a ordem antes de afundar',2],geladeira:['Assalto à geladeira','Pega o doce sem acordar a vó',3],galinha:['Corrida de galinha','Descobre quem torce pra qual',3],bomba:['Bomba pra desarmar','Um vê a bomba, os outros o manual',2],leilao:['Leilão maluco','Caixa misteriosa, prêmio ou mico',3],mala:['Mala suspeita','Engana o fiscal sem suar',2],barraco:['Banco do Barraco','Compra, sobe puxadinho e foge da conta',2]};
 const PRONTOS=['quente','forno','impostor','relampago','chuta','submarino','geladeira','galinha','bomba','leilao','mala','barraco'];for(const k in JOGOS)if(!PRONTOS.includes(k))delete JOGOS[k];
 const TACA='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 2H19V5H23C23 11 20 13 17.5 13.4 16 15.6 14 16.4 13.5 16.6V19H18V22H6V19H10.5V16.6C10 16.4 8 15.6 6.500 13.400 4 13 1 11 1 5H5Z"/></svg>';
@@ -119,7 +119,7 @@ function desenha(){
   if(jogo)abreJogo(jogo);else fechaJogo();
   $('f-cod').textContent=SALA.codigo;$('f-situ').textContent=s.k==='ok'?`${on} na sala`:s.c||'Ajeitando a antena…';
   if(!$('folha').hidden&&!confirma)menu()}
-function abreJogo(j){if(ks===j.k)return;if(j.id==='impostora')j={...j,id:'impostor'};if(!JOGOS[j.id])return recarrega('jogo'+j.k);fechaJogo();ks=j.k;$('folha').hidden=true;confirma=null;const f=document.createElement('iframe');f.src=`${j.id}/index.html?v=${VERSAO[j.id]||1}`;f.title=JOGOS[j.id][0];f.allow='autoplay; screen-wake-lock; vibrate';$('palco').append(f);$('palco').hidden=false;$('fora').hidden=true;document.body.style.overflow='hidden'}
+function abreJogo(j){if(ks===j.k)return;if(j.id==='impostora')j={...j,id:'impostor'};if(!JOGOS[j.id])return recarrega('jogo'+j.k);fechaJogo();ks=j.k;$('folha').hidden=true;confirma=null;const f=document.createElement('iframe');f.src=`${j.id}/index.html?v=${VERSAO[j.id]||1}`;f.title=JOGOS[j.id][0];f.allow='autoplay; screen-wake-lock; vibrate';f.addEventListener('load',()=>{try{f.contentDocument.addEventListener('click',()=>seguraVoltar(),true)}catch{}});$('palco').append(f);$('palco').hidden=false;$('fora').hidden=true;document.body.style.overflow='hidden'}
 function fechaJogo(){if(ks===null)return;ks=null;$('palco').querySelector('iframe')?.remove();$('palco').hidden=true;$('fora').hidden=false;document.body.style.overflow='';$('folha').hidden=true;confirma=null;scrollTo(0,0);tema('#2c0f18','#fff3d9')}
 function tema(f,t){const p=$('palco').style;p.setProperty('--faixa',f);p.setProperty('--faixa-t',t);document.querySelector('meta[name=theme-color]').content=ks===null?'#5f1f2f':f}
 SALA.tema=tema;
@@ -140,6 +140,11 @@ $('folha').addEventListener('click',e=>{if(e.target===$('folha')){$('folha').hid
 $('folha').addEventListener('change',e=>{if(e.target.id==='m-voz')SALA.voz=e.target.checked});
 const sair=()=>pergunta(SALA.casa?'Fechar a sala?':'Sair da sala?',SALA.casa?'Todo mundo é desconectado e a partida acaba.':'Você pode voltar com o mesmo código.',SALA.casa?'Fechar':'Sair',()=>{vindo=null;history.replaceState(null,'',location.pathname);vistos.clear();SALA.sai();acende(false)});
 
+/* o botão de voltar do celular abre o menu em vez de derrubar a pessoa da sala. Só sai de verdade quem volta duas vezes seguidas */
+let guarda=false;const seguraVoltar=()=>{if(!guarda&&SALA.papel){guarda=true;history.pushState({sala:1},'',location.href)}};
+document.addEventListener('click',()=>setTimeout(seguraVoltar,0),true);
+addEventListener('popstate',()=>{if(!SALA.papel||!guarda)return;guarda=false;if(!$('zoom').hidden)$('zoom').hidden=true;else if(!$('folha').hidden){$('folha').hidden=true;confirma=null}else if(!SALA.entrou)SALA.sai();else ks===null?sair():menu()});
+
 /* ---------- botões ---------- */
 const clica=(i,f)=>$(i).addEventListener('click',f);
 const pronto=()=>{const n=$('nome').value.trim();if(!n){$('nome').focus();$('recado').hidden=false;$('recado').textContent='Escreve seu nome primeiro.';return false}SALA.som.destrava();SALA.perfil(n);acende(true);return true};
@@ -155,7 +160,7 @@ $('sofa').addEventListener('click',e=>{const b=e.target.closest('[data-pes]');if
   if(p.pid===SALA.pid){SALA.perfil(SALA.eu.nome,Math.floor(Math.random()*1e6));return}
   if(SALA.casa)pergunta(`Tirar ${esc(p.nome)} da sala?`,'A pessoa pode voltar com o código.','Tirar',()=>SALA.tira(p.pid))});
 $('voz').addEventListener('change',e=>SALA.voz=e.target.checked);clica('s-sai',sair);clica('f-menu',menu);
-addEventListener('hashchange',()=>{const c=doLink();if(c&&c!==SALA.codigo&&!SALA.papel){vindo=c;desenha()}});
+addEventListener('hashchange',()=>{const c=doLink();if(c&&!SALA.papel){vindo=c;desenha()}});
 addEventListener('beforeunload',e=>{if(SALA.casa&&SALA.gente.length>1){e.preventDefault();e.returnValue=''}});
 
 SALA.aoMudar(desenha);vindo=doLink()||null;const salvo=SALA.salvo;if(vindo)SALA.aquece();

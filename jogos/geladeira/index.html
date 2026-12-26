@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap+Condensed:wght@700;800&family=Asap:wght@500;700&family=Oleo+Script+Swash+Caps:wght@700&display=swap">
-<link rel="stylesheet" href="../nucleo.css?v=ha2fdf1e9">
+<link rel="stylesheet" href="../nucleo.css?v=h7eeb724e">
 <style>
 /* Cozinha às três da manhã: tudo quase preto, e a única luz é a da geladeira verde-água de vó, com o nome em letra cromada de emblema. Quando a vó acende a luz, a tela inteira vira amarelo claro. */
 :root{color-scheme:dark;--noite:#0d1426;--noite2:#1b2747;--noite3:#2c3c69;--menta:#8fd3c0;--menta2:#3f8876;--luz:#ffe9a8;--framb:#e0315f;--framb2:#8e1538;--tr:#0b1020;--dentro:#fff8dc;--letreiro:"Oleo Script Swash Caps","Lobster",cursive;--fita:"Asap Condensed","Arial Narrow",sans-serif;--texto:Asap,system-ui,sans-serif;
@@ -71,7 +71,7 @@ svg [data-v]{display:none}[data-vo="0"] [data-v="0"],[data-vo="1"] [data-v="1"],
 
 <section data-tela="placar" id="s-placar" hidden><h2 id="d-tit" tabindex="-1"></h2><p id="d-nota"></p><div id="d-caixa"><ol id="pl"></ol></div><div id="d-pe"></div></section>
 
-<script src="../caras.js?v=h0fc8116c"></script><script src="../nucleo.js?v=h1018de0b"></script>
+<script src="../caras.js?v=h0fc8116c"></script><script src="../nucleo.js?v=ha285558b"></script>
 <script>
 {
 carregaVoz('vozes.mp3?v=hc90f8af9',{"noite":[0.18,2.526],"ufa":[2.886,1.465],"mexeu":[4.531,1.009],"olho":[5.72,1.053],"quase":[6.953,1.61],"cama":[8.742,2.459],"dia":[11.382,0.719],"sorvete":[12.281,1.388],"feijao":[13.849,0.793],"ultima":[14.822,0.95],"ganhou":[15.952,1.105],"n0":[17.237,1.193],"n1":[18.61,1.065],"n2":[19.854,1.333],"n3":[21.367,1.094],"n4":[22.641,1.26],"n5":[24.081,1.621],"n6":[25.882,1.022],"n7":[27.084,1.119],"n8":[28.382,1.167],"n9":[29.729,1.273],"n10":[31.183,1.634],"n11":[32.997,1.111],"n12":[34.288,1.188],"n13":[35.656,1.243],"n14":[37.079,1.468],"n15":[38.727,1.092],"n16":[40.0,1.026],"n17":[41.205,1.775],"n18":[43.161,1.051],"c0":[44.392,1.687],"c1":[46.259,3.469],"c2":[49.908,2.451],"c3":[52.539,2.675],"c4":[55.393,2.217],"c5":[57.791,3.526],"c6":[61.497,3.272],"c7":[64.95,1.537],"c8":[66.667,4.644],"c9":[71.49,3.312],"c10":[74.982,3.425],"c11":[78.588,3.488],"c12":[82.256,3.625],"c13":[86.061,4.471],"c14":[90.712,2.283],"c15":[93.174,2.962],"b0":[96.316,0.721],"b1":[97.217,1.298],"b2":[98.696,0.832],"b3":[99.707,0.932],"b4":[100.819,1.894],"b5":[102.894,1.797],"b6":[104.87,1.562],"b7":[106.612,2.4],"b8":[109.192,1.522],"b9":[110.894,2.581],"b10":[113.654,1.487],"b11":[115.321,1.921],"b12":[117.422,1.534],"b13":[119.136,2.189],"b14":[121.505,1.723],"b15":[123.408,1.798],"b16":[125.385,1.511],"b17":[127.076,2.05],"b18":[129.306,1.309],"b19":[130.795,1.349],"b20":[132.324,2.095],"b21":[134.599,2.393],"b22":[137.171,0.962],"b23":[138.313,1.219]});
@@ -100,7 +100,7 @@ function novaNoite(S){
   const g=presentes().filter(p=>p in S.pts),n=g.length;S.n++;S.v=0;S.cond=SALA.sorteia('gel-noite',conta(NOITES.length))[0];const c=cond(S),L0=(4+27*n)*(c.lim||1);
   Object.assign(S,{fase:'noite',na:g,n0:n,saco:Object.fromEntries(g.map(p=>[p,[]])),cama:{},multa:{},bar:0,Lmin:L0*.72,Lmax:L0*1.36,L:L0*(.72+.64*Math.random()),prat:[],esc:{},linhas:null,caso:null,dica:0,fim:null,ganhos:null,max:c.max||MAXV,t0:agora(),ate:agora()+5600})}
 function novaVez(S){
-  const c=cond(S),L0=S.Lmax/1.36;S.v++;S.esc={};S.linhas=null;S.caso=null;S.abafa=1;S.gelo=1;S.moeda=0;S.escuro=false;S.extra=0;S.escuta=null;for(const d of S.prat)if(d.x){d.p-=d.x;delete d.x}
+  const c=cond(S),L0=S.Lmax/1.36;S.v++;S.esc={};S.linhas=null;S.caso=null;S.abafa=1;S.gelo=1;S.moeda=0;S.escuro=false;S.extra=0;S.escuta=null;for(const d of S.prat){if(d.vis){d.p/=2;d.b/=2;delete d.vis}if(d.x){d.p-=d.x;delete d.x}}
   const g=nas(S),com=g.filter(p=>S.saco[p].length),k=limita(Math.ceil(g.length*.85)+1+(c.k||0),2,9);
   if(S.v>1&&S.v<S.max&&Math.random()<.52){
     const pode=conta(CASOS.length).filter(i=>{const id=CASOS[i][0];return id==='primo'?com.length>1:id==='cachorro'||id==='formiga'?com.length>0:id==='virou'?S.bar>L0*.2:true}),i=SALA.sorteia('gel-caso',pode)[0],id=CASOS[i][0];S.caso={i,quem:[]};
@@ -111,7 +111,7 @@ function novaVez(S){
     if(id==='pote')poeDoce(S,{d:-1,g:9,p:0,b:12,m:Math.random()<.55?100:0});if(id==='bolo')poeDoce(S,{d:-2,g:9,p:90*(c.pts||1),b:26});
     if(id==='escuta')S.escuta=S.bar/S.L<.5?'O ronco tá firme. Ela tá longe de acordar.':S.bar/S.L<.8?'O ronco tá falhando. Já passou da metade.':'Parou de roncar! Falta muito pouco.'}
   while(S.prat.length<k)poeDoce(S);if(S.extra)for(const d of S.prat)if(d.d!==-1){d.p+=S.extra;d.x=S.extra}
-  if(c.visita){for(const d of S.prat)if(d.vis){d.p/=2;d.b/=2;delete d.vis}const d=[...S.prat].sort((a,b)=>b.p-a.p)[0];d.p*=2;d.b*=2;d.vis=1}
+  if(c.visita){const d=[...S.prat].sort((a,b)=>b.p-a.p)[0];d.p*=2;d.b*=2;d.vis=1}
   S.fase='escolha';S.t0=agora();S.ate=S.t0+TEMPO+(S.v===1?4000:0)+(S.caso?1800:0)}
 function resolve(S){
   const c=cond(S),g=S.na,E=S.esc,L=[],por={},rob={},antes=Object.fromEntries(g.map(p=>[p,[...S.saco[p]]])),fora=g.filter(p=>E[p]?.t==='cama'),ab=S.abafa,bar=x=>Math.round(x*ab);
